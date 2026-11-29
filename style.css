@@ -1665,7 +1665,18 @@ body {
 .omamori-save[hidden],
 .invite-save[hidden],
 .image-line-share[hidden],
+.line-browser-hint[hidden],
 .press-save-download[hidden] { display: none; }
+
+.line-browser-hint {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--warm-ink);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+}
+.invite-actions > .line-browser-hint { max-width: none; white-space: normal; }
 
 .image-line-share {
   padding: 11px 14px;

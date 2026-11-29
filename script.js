@@ -1488,6 +1488,17 @@ function syncDownloadBrowserUI() {
   for (const button of [omamoriSave, inviteSave, pressSaveDownload]) {
     if (button) button.hidden = blocked;
   }
+  syncLineBrowserHints();
+}
+
+function syncLineBrowserHints() {
+  for (const [id, download, share] of [
+    ["omamoriBrowserHint", omamoriSave, omamoriLine],
+    ["inviteBrowserHint", inviteSave, inviteLine],
+  ]) {
+    const hint = document.getElementById(id);
+    if (hint) hint.hidden = !(isLineBrowser() && download.hidden && share.hidden);
+  }
 }
 
 // 手機／平板？有 userAgentData 就問它，沒有就看是不是觸控裝置（iOS Safari 走這條）
@@ -1516,6 +1527,7 @@ function canShareImageFile(file) {
 
 function syncImageShareButton(button, file) {
   button.hidden = !canShareImageFile(file);
+  syncLineBrowserHints();
 }
 
 // 必須在使用者點擊當下，直接把已備妥的 File 交給系統。
@@ -2108,6 +2120,7 @@ function syncInviteShareButton() {
   } catch {
     inviteLine.hidden = true;
   }
+  syncLineBrowserHints();
 }
 
 // 文字（或照片）換過了：現有的 GIF 作廢，正在做的那份就算做完也要丟掉。
