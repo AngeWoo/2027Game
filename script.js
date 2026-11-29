@@ -489,7 +489,7 @@ function shuffle(arr) {
 
 // 地點資料庫在 temples.js（TEMPLE_LIST）。沒載入時（舊版頁面）退回下面這份簡易清單。
 // always on the board (日本 總本部 / 應現院, 東京都立川市)
-const TEMPLES_REQUIRED = ["真如苑總本部、真澄寺", "應現院"];
+const TEMPLES_REQUIRED = ["真如苑、真澄寺", "應現院"];
 // 全球真如苑 locations (Global Shinnyo-en map); the remaining regular tiles get a random pick
 const TEMPLES_FALLBACK = [
   // 亞洲
