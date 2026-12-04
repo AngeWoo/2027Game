@@ -1164,34 +1164,14 @@ body {
   color: var(--gold);
   text-align: center;
 }
-/* 照片和地圖分掉標題以外的高度（照片約 38%、地圖約 62%），縮放視窗時一起縮小，不會爆版 */
-.map-photo {
-  flex: 38 38 0;
-  min-height: 0;
-  width: 100%;
-  margin: 0 0 clamp(8px, 2vw, 12px);
-  border-radius: 14px;
-  overflow: hidden;
-  background: rgba(var(--accent-3-rgb), 0.16);
-  box-shadow: 0 8px 20px rgba(var(--shadow-rgb), 0.2);
-}
-.map-photo[hidden] { display: none; }
-.map-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .map-frame-wrap {
-  flex: 62 62 0;
+  flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   border-radius: 14px;
   overflow: hidden;
   background: rgba(var(--accent-3-rgb), 0.12);
 }
-/* 沒有照片時，地圖獨吞剩下的高度 */
-.map-photo[hidden] ~ .map-frame-wrap { flex: 1 1 auto; }
 .map-frame {
   width: 100%;
   height: 100%;

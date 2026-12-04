@@ -1054,8 +1054,6 @@ function setPlaceName(full) {
 const mapOverlay = document.getElementById("mapOverlay");
 const mapCard = document.getElementById("mapCard");
 const mapTitle = document.getElementById("mapTitle");
-const mapPhoto = document.getElementById("mapPhoto");
-const mapPhotoImg = document.getElementById("mapPhotoImg");
 const mapFrame = document.getElementById("mapFrame");
 const mapX = document.getElementById("mapX");
 
@@ -1069,15 +1067,6 @@ function placeMapQuery(place) {
 function openPlaceMap(place) {
   if (!mapOverlay || !place) return;
   mapTitle.textContent = place.name;
-  // 照片跟「精舍小卡」共用同一張圖（temples.js），不需要另外申請 Google 的付費圖片 API
-  if (place.img) {
-    mapPhotoImg.onerror = () => { mapPhoto.hidden = true; };
-    mapPhotoImg.alt = place.name;
-    mapPhotoImg.src = place.img;
-    mapPhoto.hidden = false;
-  } else {
-    mapPhoto.hidden = true;
-  }
   mapFrame.src = `https://www.google.com/maps?q=${encodeURIComponent(placeMapQuery(place))}&output=embed`;
   mapOverlay.classList.add("show");
   dialogOpened(mapCard, mapX);
@@ -1470,7 +1459,7 @@ function drawOmamori() {
 function omamoriFileName(src) {
   const i = OMAMORI_ENTRIES.findIndex((entry) => entry.src === src);
   const no = String(i >= 0 ? i + 1 : 0).padStart(2, "0");
-  return `真如世界大冒險 Going_御守明信片_${no}.png`;
+  return `世界真如大探險 Going_御守明信片_${no}.png`;
 }
 
 // LINE 的 Android WebView UA 也含 Chrome，必須以 Line/ 識別；

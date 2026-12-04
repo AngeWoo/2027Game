@@ -55,7 +55,7 @@ function renderInviteCardDraft(opts = {}) {
     ],
     seal = "敬邀",
     yearLabel = "2027寒修行",
-    gameLabel = "真如世界大冒險 Going",
+    gameLabel = "世界真如大探險 Going",
     cta = "歡迎參觀",
     titleFont = '"Long Cang"',
     titleImage = null, // 去背後的「寒修行」毛筆字圖檔（loadInviteTitleImage 的結果）
