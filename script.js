@@ -555,12 +555,31 @@ function dealTemples() {
 }
 
 // 棋盤格名稱只在 <wbr> 處換行（CSS keep-all）：真如苑之後、括號前、頓號後、精舍／佈教所／本部之前
+// 另外每一段四個字以上的名稱再加一個「手機直式才打開」的斷點（.tn-brk，見 style.css）：
+// 手機格子很窄，「斯里蘭卡」「寒修行原點」這種長名一行塞不下，全盤字級就會被拖到很小
 function tileNameHtml(name) {
   return name
-    .replace(/^真如苑(?=.)/, "真如苑<wbr>")
+    .replace(/^真如苑(?=[^、，（(])/, "真如苑<wbr>")
     .replace(/(.)(?=[(（])/, "$1<wbr>")
     .replace("、", "、<wbr>")
-    .replace(/(.)(佈教所|精舍|本部)$/, "$1<wbr>$2");
+    .replace(/(.)(佈教所|精舍|本部)$/, "$1<wbr>$2")
+    .split("<wbr>")
+    .map(splitLongTileChunk)
+    .join("<wbr>")
+    // 頓號包起來，手機直式時藏掉並強制換行；<wbr> 放在裡面，藏起來時才不會多出一行空白
+    .replace("、<wbr>", '<span class="tn-sep">、<wbr></span>');
+}
+const TN_BRK = '<span class="tn-brk"></span>';
+function splitLongTileChunk(chunk) {
+  if (chunk.endsWith("、")) return splitLongTileChunk(chunk.slice(0, -1)) + "、";
+  const chars = [...chunk];
+  if (chars.length < 4) return chunk; // 三個字以內的不切
+  // 結尾是「真如苑」或英文字母（布哇真如苑、真如中心NY）：在它前面切
+  const tail = chunk.match(/^(.*[^A-Za-z])(真如苑|[A-Za-z]+)$/);
+  if (tail) return splitLongTileChunk(tail[1]) + TN_BRK + tail[2];
+  // 其他四個字以上：從中間切，前段多一個字（斯里｜蘭卡、寒修行｜原點、阿姆斯｜特丹）
+  const cut = Math.ceil(chars.length / 2);
+  return chars.slice(0, cut).join("") + TN_BRK + chars.slice(cut).join("");
 }
 
 // ---------- build board ----------
@@ -652,7 +671,8 @@ function fitTileNames() {
     if (fits(mid)) lo = mid;
     else hi = mid;
   }
-  boardEl.style.setProperty("--name-size", `${lo.toFixed(1)}px`);
+  // 無條件捨去到 0.1px：四捨五入可能多出一點點，三個字的地名就會超出格子 1px
+  boardEl.style.setProperty("--name-size", `${(Math.floor(lo * 10) / 10).toFixed(1)}px`);
 }
 
 function placeTokenInstant(index) {

@@ -1117,7 +1117,15 @@ body {
   .page-head h1 { font-size: clamp(20px, min(8vw, calc(11vw - 14px)), 44px); letter-spacing: 1px; }
   .subtitle { font-size: clamp(10px, 3.2vw, 13px); letter-spacing: 0; }
   .board { gap: 4px; padding: 4px; border-radius: 16px; }
-  .tile { border-radius: 8px; gap: 4px; }
+  .tile { border-radius: 8px; gap: 4px; padding: 2px 1px; }
+  /* 地名字級：格子很窄，四個字以上的地名在 .tn-brk 處斷成兩行（見 script.js tileNameHtml），
+     「真如苑、真澄寺」上下兩行、頓號省掉——全盤共用的 --name-size 才放得大 */
+  .tile .tile-name { padding: 0 1px; text-wrap: balance; }
+  .tile-name .tn-brk::before { content: "\200B"; }
+  .tile-name .tn-sep { display: block; height: 0; overflow: hidden; }
+  /* 機會／命運：跟著地名字級走，比地名再大一些 */
+  .tile.type-chance .tile-name,
+  .tile.type-fate .tile-name { font-size: calc(var(--name-size, 13px) * 1.22); letter-spacing: 0.04em; }
 }
 
 @media (max-height: 420px) {
