@@ -770,6 +770,10 @@ body {
   text-wrap: balance;
   word-break: keep-all; /* 只在 <wbr> 處換行，不會切成「墨西／哥」 */
 }
+/* 地名的每一段（script.js 的 setPlaceName 切好的）：段內一律不換行，
+   斷行只能發生在段與段之間的 <wbr>。Safari 在塞不下時會無視 keep-all 硬斷，
+   用 nowrap 擋住；塞不下就撐出捲動寬度，fitModalText() 量得到才會縮小。 */
+.modal-place-name .pl-seg { white-space: nowrap; }
 /* 英文名稱：名稱那一排底下獨立一行，整個寬度都能用（資料在 temples.js 的 en 欄位）。
    字級固定是地名的 0.46 倍，跟著地名一起縮放；右邊內距跟 .modal-place 一樣，兩行的中心才對齊。 */
 .modal-place-en {
@@ -918,35 +922,22 @@ body {
 .modal-temple-src:empty { display: none; }
 .modal-temple-src::before { content: "\2014\2009"; opacity: 0.55; }
 .modal-temple-src::after { content: "\2009\2014"; opacity: 0.55; }
-.modal-temple-meta {
-  display: inline-block;
-  max-width: 100%;
-  margin: 0.6em 0 0;
-  padding: 0.25em 0.8em;
-  border-radius: 999px;
-  background: rgba(38, 26, 14, 0.58);
-  color: #fff4df;
-  font-size: calc(clamp(13px, 3.2vw, 16px) * var(--fit, 1));
-  font-weight: 700;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-}
+
 
 /* 邀朋友：比「繼續前進」低調的次要按鈕，走到有地點的格子才會出現 */
 .modal-invite-cta {
   display: block;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto 0.8em;
+  /* 比法語小卡、今日實踐都小一號（× 0.78），上下留白多一點，
+     整張卡才不會變成一塊塊貼在一起的大字。 */
+  margin: 0.7em auto 1.1em;
   padding: 0.45em 1.15em;
   border: 1.5px solid rgba(var(--gold-rgb), 0.5);
   border-radius: 999px;
   background: rgba(255, 250, 242, 0.7);
   color: var(--gold);
-  font-size: calc(clamp(14px, 3.6vw, 16px) * var(--fit-cta, var(--fit, 1)));
+  font-size: calc(clamp(14px, 3.6vw, 16px) * 0.78 * var(--fit-cta, var(--fit, 1)));
   font-weight: 700;
   text-align: center;
   line-height: 1.4;
@@ -980,6 +971,8 @@ body {
 .modal-card.has-temple .modal-close { padding: 0.72em 2.1em; font-size: calc(clamp(16px, 3.8vw, 19px) * var(--fit-b, var(--fit, 1))); }
 /* 某一句長到縮到最小都塞不進一行時，fitModalText() 才加這個，讓它改回可以從中間斷 */
 .modal-card.has-temple .fit-loose { word-break: normal; }
+/* 縮到最小都還放不下時，地名也要能從段落中間斷，否則會整段凸出去 */
+.modal-card.has-temple .fit-loose .pl-seg { white-space: normal; word-break: normal; }
 
 /* 矮又寬的螢幕（手機橫放、筆電視窗很扁）：卡片加寬，分成左右兩欄，
    左邊地點＋精舍小卡＋邀朋友，右邊今日實踐＋按鈕，各自垂直置中。
@@ -1638,9 +1631,10 @@ body {
   line-height: 1.75;
   letter-spacing: 0.02em;
   color: var(--text);
-  text-align: justify;
+  /* 不用 text-align: justify：中文沒有空白可以伸縮，Safari 會把整行的字距撐開，
+     變成「人 生 ， 根 據 看 法」。置中跟御守圖、署名、註解一致，短句也不會被拉開。 */
+  text-align: center;
   text-wrap: pretty;
-  hanging-punctuation: allow-end;
 }
 .omamori-word-text:empty { display: none; }
 .omamori-word-by {

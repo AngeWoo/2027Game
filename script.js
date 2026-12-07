@@ -958,11 +958,10 @@ const LAND_SOUND = {
   regular: () => SFX.landRegular(),
 };
 
-// ---------- 精舍小卡（隨機抽一句機會／命運法語＋國家洲別，資料在 temples.js） ----------
+// ---------- 精舍小卡（隨機抽一句機會／命運法語，資料在 temples.js） ----------
 const modalTemple = document.getElementById("modalTemple");
 const modalTempleWt = document.getElementById("modalTempleWt");
 const modalTempleSrc = document.getElementById("modalTempleSrc");
-const modalTempleMeta = document.getElementById("modalTempleMeta");
 
 function showTemple(tile) {
   const place = tile.type === "regular" ? tile.place : null;
@@ -979,9 +978,6 @@ function showTemple(tile) {
   const wt = parseWt(pickFrom(WT));
   modalTempleWt.textContent = wt.text;
   modalTempleSrc.textContent = wt.source;
-
-  // 不放國旗 emoji：Windows 不支援，會顯示成「KE」這種字母
-  modalTempleMeta.textContent = "📍 " + [place.country, place.continent].filter(Boolean).join("・");
 }
 
 /* 有精舍小卡時視窗跟其他視窗一樣高，框裡全部都是字，不放大會上下各空一大片。
@@ -1058,20 +1054,43 @@ applyTempleWide();
 templeWideMQ.addEventListener("change", applyTempleWide);
 
 // 彈窗標題：只在「真如苑／精舍／佈教所」等詞的邊界換行；括號內的地區縮小放第二行
-function setPlaceName(full, en) {
+function setPlaceName(full, en, place) {
   const m = full.match(/^(.*?)[（(]([^）)]*)[）)]$/);
-  const main = m ? m[1] : full;
+  let main = m ? m[1] : full;
+  let sub = m ? m[2] : "";
+  // 一律由上而下排成「真如苑／國家／地名」。資料裡有些名稱是反的
+  //（「真如苑羅馬（義大利）」括號裡剛好就是國家），把兩邊對調，
+  // 才不會一下子國家在上、一下子地名在上。括號裡是城市或地區的（「真如苑義大利（米蘭）」）本來就對，不動。
+  const country = (place && place.country) || "";
+  if (country && sub === country) {
+    // ①「真如苑羅馬（義大利）」：括號裡就是國家 → 內外對調
+    const city = main.replace(/^真如苑/, "");
+    if (city && city !== country) {
+      main = "真如苑" + country;
+      sub = city;
+    }
+  } else if (country && !sub) {
+    // ②「真如苑德國慕尼黑」：國名直接接在中間 → 國名之後的地名拆到小字那一行
+    const i = main.indexOf(country);
+    if (i > 0 && i + country.length < main.length) {
+      sub = main.slice(i + country.length);
+      main = main.slice(0, i + country.length);
+    }
+  }
   const parts = main
     .replace(/^真如苑(?=.)/, "真如苑\u0000")
     .replace(/、/g, "、\u0000")
-    .replace(/(.)(佈教所|精舍|本部|中心)/g, "$1\u0000$2")
+    .replace(/(.{3,})(佈教所|精舍|本部|中心)/g, "$1\u0000$2") // 前面至少三個字才斷，「真如中心」不會被切成「真如／中心」
     .split("\u0000");
+  // 每一段包成 .pl-seg（CSS white-space: nowrap），斷行只會發生在段與段之間的 <wbr>。
+  // 這樣 Safari 不會在塞不下時硬斷成「真如苑（／聖地親苑）」，段落太寬也會確實撐出
+  // 捲動寬度，fitModalText() 量得到、才縮得下來。
   const nodes = [];
   parts.forEach((p, i) => {
     if (i) nodes.push(document.createElement("wbr"));
-    nodes.push(document.createTextNode(p));
+    nodes.push(Object.assign(document.createElement("span"), { className: "pl-seg", textContent: p }));
   });
-  if (m) nodes.push(Object.assign(document.createElement("span"), { className: "modal-place-sub", textContent: m[2] }));
+  if (sub) nodes.push(Object.assign(document.createElement("span"), { className: "modal-place-sub", textContent: sub }));
   modalPlace.replaceChildren(...nodes);
   // 英文名稱（temples.js 的 en 欄位）：在名稱那一排的正下方，沒有就整行收起來
   modalPlaceEn.textContent = en || "";
@@ -1141,7 +1160,7 @@ function openModal(tile) {
   const isLuck = tile.type === "chance" || tile.type === "fate";
   const q = isLuck ? parseWt(pickFrom(WT)) : parseYuange(pickFrom(YUANGE));
   modalIcon.innerHTML = tile.icon;
-  setPlaceName(tile.fullName || tile.name, tile.place && tile.place.en);
+  setPlaceName(tile.fullName || tile.name, tile.place && tile.place.en, tile.place);
   showTemple(tile);
   if (modalInviteCta) {
     if (tile.place) {
