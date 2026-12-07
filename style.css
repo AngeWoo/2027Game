@@ -779,7 +779,7 @@ body {
 .modal-place-en {
   margin: -0.2em 0 0.6em;
   padding-right: 36px;
-  font-size: calc(clamp(23px, 5.8vw, 35px) * 0.46 * var(--fit-place, var(--fit, 1)));
+  font-size: calc(clamp(23px, 5.8vw, 35px) * var(--place-scale, 1) * 0.46 * var(--fit-place, var(--fit, 1)));
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.5px;
@@ -953,10 +953,11 @@ body {
    fitModalText() 量出 --fit，所有字級乘上它，放大到剛好填滿高度，上下不留一大片空白；
    地名另外受寬度限制（--fit-place）。間距一律用 em，跟著字一起縮放。 */
 .modal-card::-webkit-scrollbar { display: none; }
-.modal-card.has-temple { --pad-top: clamp(14px, 3vw, 24px); }
+.modal-card.has-temple { --pad-top: clamp(14px, 3vw, 24px); --place-scale: 0.8; }
 .modal-card.has-temple .modal-icon { display: none; }
 .modal-card.has-temple .modal-place {
-  font-size: calc(clamp(23px, 5.8vw, 35px) * var(--fit-place, var(--fit, 1)));
+  /* --place-scale：地名這一區整體再縮一號，不要壓過底下的法語小卡 */
+  font-size: calc(clamp(23px, 5.8vw, 35px) * var(--place-scale, 1) * var(--fit-place, var(--fit, 1)));
   margin-bottom: 0.35em;
 }
 /* 今日實踐、按鈕在兩欄時屬於右欄，用 --fit-b；直式沒有 --fit-b，就跟大家一樣用 --fit */
@@ -2227,3 +2228,24 @@ body {
   color: rgba(var(--warm-ink-rgb), 0.7);
   line-height: 1.5;
 }
+
+/* ---------- 彈出視窗右上角的關閉鈕：一律紅底白字，才不會淡到看不出可以按 ---------- */
+.modal-x,
+.omamori-x,
+.invite-x,
+.map-x,
+.press-save-x {
+  border: 1px solid transparent;
+  background: var(--accent-2);
+  color: #fff;
+  font-weight: 700;
+}
+.modal-x:hover,
+.omamori-x:hover,
+.invite-x:hover,
+.map-x:hover,
+.press-save-x:hover {
+  background: #b8453c;
+  color: #fff;
+}
+

@@ -49,18 +49,17 @@ function renderOmamoriPostcard(image, word, note, date, box) {
   }
   ctx.restore();
 
-  const serif = '"Noto Serif TC", "Songti TC", PMingLiU, "Microsoft JhengHei", serif';
   const sans = '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#28546a";
-  ctx.font = `bold 36px ${serif}`;
+  ctx.font = `bold 36px ${sans}`;
   ctx.fillText("今日御守", textX, 160);
   ctx.fillStyle = "#83aeba";
   ctx.fillRect(textX, 192, 45, 2);
 
   let postmarkTop = 416;
   if (word) {
-    ctx.font = `25px ${serif}`;
+    ctx.font = `25px ${sans}`;
     ctx.fillStyle = "#283e47";
     const lines = wrapPostcardQuote(ctx, word.text, textRight - textX);
     const lineHeight = 40;

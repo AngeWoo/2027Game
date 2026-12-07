@@ -80,7 +80,6 @@ function renderInviteCardDraft(opts = {}) {
   const ctx = canvas.getContext("2d", { alpha: false });
   ctx.scale(pixelScale, pixelScale);
 
-  const serif = '"Noto Serif TC", "Songti TC", PMingLiU, "Microsoft JhengHei", serif';
   const sans = '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
 
   const W = 900, H = 600;
@@ -231,7 +230,7 @@ function renderInviteCardDraft(opts = {}) {
     titleBottom = titleTop + titleH;
   } else {
     ctx.fillStyle = ink;
-    ctx.font = `130px ${titleFont}, ${serif}`;
+    ctx.font = `130px ${titleFont}, ${sans}`;
     ctx.fillText(title, textX - 10, 246);
     titleBottom = 256;
   }
@@ -278,7 +277,7 @@ function renderInviteCardDraft(opts = {}) {
     const noteRight = W - 72;
     const noteMaxWidth = 380;
     const noteColor = "rgba(168, 54, 44, 0.9)"; // 給對方的話／名字共用同一個紅色粗體
-    const noteFont = `bold italic 24px ${serif}`;
+    const noteFont = `bold italic 24px ${sans}`;
     const nameFont = `bold 18px ${sans}`;
     const noteLineH = 30;
     ctx.textAlign = "right";
@@ -306,7 +305,7 @@ function renderInviteCardDraft(opts = {}) {
 
   // ---------- 內文（邀請詞）----------
   ctx.fillStyle = "#3a332a";
-  ctx.font = `bold 36px ${serif}`;
+  ctx.font = `bold 36px ${sans}`;
   const bodyLines = body.split("\n");
   const lineHeight = 42;
   const bodyTop = titleBottom + 94;
@@ -349,11 +348,11 @@ function renderInviteCardDraft(opts = {}) {
   }
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `bold 34px ${serif}`;
+  ctx.font = `bold 34px ${sans}`;
   if (seal.length <= 2) {
     ctx.fillText(seal, 0, 2);
   } else {
-    ctx.font = `bold 22px ${serif}`;
+    ctx.font = `bold 22px ${sans}`;
     ctx.fillText(seal.slice(0, Math.ceil(seal.length / 2)), 0, -14);
     ctx.fillText(seal.slice(Math.ceil(seal.length / 2)), 0, 16);
   }

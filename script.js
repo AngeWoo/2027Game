@@ -1053,35 +1053,58 @@ function applyTempleWide() {
 applyTempleWide();
 templeWideMQ.addEventListener("change", applyTempleWide);
 
+// 名稱開頭的機構名（不是地名）。括號前面剛好只有機構名時，中間要自己補上國名那一行。
+const ORG_NAMES = ["布哇真如苑", "真如中心", "慧燈院", "真如苑"];
+
 // 彈窗標題：只在「真如苑／精舍／佈教所」等詞的邊界換行；括號內的地區縮小放第二行
 function setPlaceName(full, en, place) {
   const m = full.match(/^(.*?)[（(]([^）)]*)[）)]$/);
-  let main = m ? m[1] : full;
-  let sub = m ? m[2] : "";
-  // 一律由上而下排成「真如苑／國家／地名」。資料裡有些名稱是反的
-  //（「真如苑羅馬（義大利）」括號裡剛好就是國家），把兩邊對調，
-  // 才不會一下子國家在上、一下子地名在上。括號裡是城市或地區的（「真如苑義大利（米蘭）」）本來就對，不動。
+  let main = m ? m[1] : full;   // 大字那幾行：機構名
+  let sub = m ? m[2] : "";      // 小字那一行：地名
+  let countryLine = "";         // 夾在機構名和地名中間的國名
+  // 資料裡的名稱寫法不統一，有的國家在前、有的在後、有的根本沒寫，
+  // 下面四種情形一律整成由上而下的「機構／國家／地名」。
   const country = (place && place.country) || "";
   if (country && sub === country) {
-    // ①「真如苑羅馬（義大利）」：括號裡就是國家 → 內外對調
+    // ①「真如苑羅馬（義大利）」：括號裡就是國家 → 國家往上、地名往下
     const city = main.replace(/^真如苑/, "");
     if (city && city !== country) {
-      main = "真如苑" + country;
+      main = "真如苑";
+      countryLine = country;
       sub = city;
     }
   } else if (country && !sub) {
-    // ②「真如苑德國慕尼黑」：國名直接接在中間 → 國名之後的地名拆到小字那一行
     const i = main.indexOf(country);
     if (i > 0 && i + country.length < main.length) {
+      // ②「真如苑德國慕尼黑」：國名夾在中間 → 國名之後的地名拆到小字那一行
       sub = main.slice(i + country.length);
-      main = main.slice(0, i + country.length);
+      main = main.slice(0, i);
+      countryLine = country;
+    } else if (i < 0 && main.startsWith("真如苑") && main.length > 3) {
+      // ③「真如苑臺中」「真如苑（聖地親苑）、真澄寺」：名稱裡根本沒有國名 → 補上國名那一行，
+      // 剩下的地名放小字那一行；括號是原名接在「真如苑」後面的寫法，單獨成行就不需要了。
+      sub = main.slice(3).replace(/[（）()]/g, "");
+      main = "真如苑";
+      countryLine = country;
     }
+  } else if (country && ORG_NAMES.includes(main)) {
+    // ④「真如中心（紐約）」「布哇真如苑（夏威夷米利拉尼）」：括號前面只有機構名 → 中間補國名
+    countryLine = country;
+  } else if (country && sub && place && place.kind === "hq" && main.startsWith("真如苑") && main.length > 3) {
+    // ⑤「真如苑應現院（Ogen Center）」：日本本部的佛舍，「真如苑」後面接的是佛舍名不是地名，
+    // 名稱裡沒有國名可用 → 中間補國名，佛舍名連同括號一起放小字那一行。
+    // 限 kind "hq"，才不會把「真如苑夏威夷（檀香山）」「真如苑歐洲（法國巴黎）」也一起改掉。
+    // 括號裡是純英文的（Ogen Center），下面那行英文名稱已經有了，不用再重覆一次。
+    sub = main.slice(3) + (/^[\x20-\x7E]+$/.test(sub) ? "" : "（" + sub + "）");
+    main = "真如苑";
+    countryLine = country;
   }
   const parts = main
     .replace(/^真如苑(?=.)/, "真如苑\u0000")
     .replace(/、/g, "、\u0000")
     .replace(/(.{3,})(佈教所|精舍|本部|中心)/g, "$1\u0000$2") // 前面至少三個字才斷，「真如中心」不會被切成「真如／中心」
     .split("\u0000");
+  if (countryLine) parts.push(countryLine);
   // 每一段包成 .pl-seg（CSS white-space: nowrap），斷行只會發生在段與段之間的 <wbr>。
   // 這樣 Safari 不會在塞不下時硬斷成「真如苑（／聖地親苑）」，段落太寬也會確實撐出
   // 捲動寬度，fitModalText() 量得到、才縮得下來。
@@ -2479,7 +2502,7 @@ function sheepSVG(skin) {
     <g class="badge">
       <circle cx="50" cy="93" r="13" fill="#ffb340" stroke="#fff6e8" stroke-width="2.4"/>
       <text class="num" x="50" y="93" dy=".35em" text-anchor="middle" font-size="17" font-weight="900"
-        font-family="'PingFang TC','Noto Sans TC',-apple-system,sans-serif"
+        font-family="'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif"
         fill="#fff6e8" stroke="#c75f08" stroke-width=".9" style="paint-order:stroke">?</text>
     </g>
   </svg>`;
