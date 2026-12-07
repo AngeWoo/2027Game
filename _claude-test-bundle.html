@@ -899,27 +899,26 @@ body {
   text-align: left;
 }
 .modal-temple[hidden] { display: none; }
-/* 小卡裡的字級、內距都乘上 --fit（見 fitModalText()），放大時比例不變 */
+/* 小卡裡的字級、上下內距都乘上 --fit（見 fitModalText()），放大時比例不變。
+   左右內距不跟著放大：法語那段量「一句塞不塞得進一行」時，可用寬度要固定。 */
 .modal-temple-card {
   margin: 0 auto;
-  padding: calc(clamp(12px, 3vw, 18px) * var(--fit, 1)) calc(clamp(14px, 3.6vw, 20px) * var(--fit, 1));
+  padding: calc(clamp(12px, 3vw, 18px) * var(--fit, 1)) clamp(14px, 3.6vw, 20px);
   border-radius: 18px;
   background: rgba(var(--accent-3-rgb), 0.16);
   box-shadow: 0 10px 24px rgba(var(--shadow-rgb), 0.22);
   border: 3px solid #fffaf2;
   text-align: center;
 }
-/* 只在標點、空白處換行（不會斷成「想做得更／好」）；
-   真的有一段長到一行放不下時，overflow-wrap 才允許從中間斷，不會擠出框外 */
+/* 只在標點、空白處換行（不會斷成「想做得更／好」）；字級上限見 fitModalText() 的 --fit-wt */
 .modal-temple-wt {
   margin: 0;
-  font-size: calc(clamp(17px, 4.6vw, 22px) * var(--fit, 1));
+  font-size: calc(clamp(17px, 4.6vw, 22px) * var(--fit-wt, var(--fit, 1)));
   font-weight: 700;
   line-height: 1.55;
   color: var(--text);
   text-wrap: balance;
   word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 /* 出處獨立一行，寫法跟御守視窗的署名一樣 */
 .modal-temple-src {
@@ -960,13 +959,12 @@ body {
   border-radius: 999px;
   background: rgba(255, 250, 242, 0.7);
   color: var(--gold);
-  font-size: calc(clamp(14px, 3.6vw, 16px) * var(--fit, 1));
+  font-size: calc(clamp(14px, 3.6vw, 16px) * var(--fit-cta, var(--fit, 1)));
   font-weight: 700;
   text-align: center;
   line-height: 1.4;
   text-wrap: balance;
   word-break: keep-all; /* 兩行時在「，」後面斷，不會斷成「一起出／發」 */
-  overflow-wrap: anywhere;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
 }
@@ -983,17 +981,42 @@ body {
   font-size: calc(clamp(23px, 5.8vw, 35px) * var(--fit-place, var(--fit, 1)));
   margin-bottom: 0.35em;
 }
-.modal-card.has-temple .modal-name { margin-bottom: 0.2em; font-size: calc(clamp(22px, 5.6vw, 30px) * var(--fit, 1)); }
-.modal-card.has-temple .modal-num { font-size: calc(clamp(18px, 4.4vw, 24px) * var(--fit, 1)); }
-.modal-card.has-temple .modal-quote { margin-bottom: 0.75em; font-size: calc(clamp(19px, 5.2vw, 27px) * var(--fit, 1)); line-height: 1.5; }
-.modal-card.has-temple .modal-close { padding: 0.72em 2.1em; font-size: calc(clamp(16px, 3.8vw, 19px) * var(--fit, 1)); }
+/* 今日實踐、按鈕在兩欄時屬於右欄，用 --fit-b；直式沒有 --fit-b，就跟大家一樣用 --fit */
+.modal-card.has-temple .modal-name { margin-bottom: 0.2em; font-size: calc(clamp(22px, 5.6vw, 30px) * var(--fit-b, var(--fit, 1))); }
+.modal-card.has-temple .modal-num { font-size: calc(clamp(18px, 4.4vw, 24px) * var(--fit-b, var(--fit, 1))); }
+.modal-card.has-temple .modal-quote {
+  margin-bottom: 0.75em;
+  font-size: calc(clamp(19px, 5.2vw, 27px) * var(--fit-quote, var(--fit, 1)));
+  line-height: 1.5;
+  word-break: keep-all; /* 「面帶笑容 耐心傾聽」只在空白處換行 */
+}
+.modal-card.has-temple .modal-close { padding: 0.72em 2.1em; font-size: calc(clamp(16px, 3.8vw, 19px) * var(--fit-b, var(--fit, 1))); }
+/* 某一句長到縮到最小都塞不進一行時，fitModalText() 才加這個，讓它改回可以從中間斷 */
+.modal-card.has-temple .fit-loose { word-break: normal; }
 
-/* 矮又寬的螢幕：卡片加寬，省垂直空間 */
+/* 矮又寬的螢幕（手機橫放、筆電視窗很扁）：卡片加寬，分成左右兩欄，
+   左邊地點＋精舍小卡＋邀朋友，右邊今日實踐＋按鈕，各自垂直置中。
+   直式螢幕的 .modal-col 是 display: contents，等於不存在，照原本由上往下排。 */
+.modal-col { display: contents; }
 .modal-card.temple-wide.has-temple {
   width: min(94vw, 860px);
   max-height: 94vh;
+  max-height: 94dvh;
   --pad-top: 18px;
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(20px, 3vw, 36px);
 }
+.modal-card.temple-wide.has-temple .modal-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* 兩欄時左欄碰不到右上角的關閉鈕，不用再往左讓 */
+.modal-card.temple-wide.has-temple .modal-place,
+.modal-card.temple-wide.has-temple .modal-place-en { padding-right: 0; }
 .modal-card.temple-wide.has-temple .modal-plane,
 .modal-card.temple-wide.has-temple .modal-globe { width: 1.4em; }
 
@@ -1477,26 +1500,28 @@ body {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .omamori-tag {
-  font-size: clamp(13px, 3.4vw, 15px);
+  font-size: clamp(16px, 4.2vw, 19px);
   font-weight: 800;
   letter-spacing: 2px;
   color: var(--gold);
 }
 .omamori-no {
-  font-size: clamp(10px, 2.6vw, 12px);
+  font-size: clamp(13px, 3.3vw, 15px);
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
 }
 
-/* 御守從這個框的上緣慢慢降下來 */
+/* 御守從這個框的上緣慢慢降下來。
+   卡片是固定高度（見「彈出視窗統一尺寸」），這個框吃掉文字以外剩下的全部高度：
+   字放大之後圖自動讓位，卡片不用捲動，上下也不會空一片。 */
 .omamori-stage {
   position: relative;
-  --art-height: clamp(230px, 48vh, 460px);
   width: 100%;
-  height: var(--art-height);
+  flex: 1 1 0;
+  min-height: clamp(150px, 30vh, 220px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1585,7 +1610,7 @@ body {
 /* 御守底下的法語：分隔線 → 正文 → 署名，三層由重到輕 */
 .omamori-word {
   width: 100%;
-  margin: clamp(12px, 3vw, 18px) 0 0;
+  margin: clamp(10px, 2.4vw, 14px) 0 0;
   opacity: 0;
   transform: translateY(7px);
   transition: opacity 0.6s ease 0.95s, transform 0.6s ease 0.95s;
@@ -1613,9 +1638,9 @@ body {
   background: linear-gradient(90deg, rgba(var(--gold-rgb), 0.5), transparent);
 }
 .omamori-word-text {
-  margin: clamp(9px, 2.4vw, 13px) 0 0;
-  font-size: clamp(13px, 3.3vw, 15px);
-  line-height: 1.95;
+  margin: clamp(8px, 2vw, 12px) 0 0;
+  font-size: clamp(16px, 4.3vw, 20px);
+  line-height: 1.75;
   letter-spacing: 0.02em;
   color: var(--text);
   text-align: justify;
@@ -1624,9 +1649,9 @@ body {
 }
 .omamori-word-text:empty { display: none; }
 .omamori-word-by {
-  margin-top: 7px;
+  margin-top: 6px;
   text-align: center;
-  font-size: clamp(11px, 2.7vw, 12.5px);
+  font-size: clamp(14px, 3.6vw, 17px);
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--gold);
@@ -1641,16 +1666,16 @@ body {
 .omamori-word-by::after { content: "\2009\2014"; }
 
 .omamori-note {
-  margin: clamp(10px, 2.6vw, 14px) 0 0;
+  margin: clamp(8px, 2vw, 12px) 0 0;
   text-align: center;
-  font-size: clamp(10px, 2.6vw, 11.5px);
-  line-height: 1.7;
+  font-size: clamp(13px, 3.4vw, 16px);
+  line-height: 1.6;
   color: var(--text-dim);
   opacity: 0.85;
 }
 
 .omamori-actions {
-  margin-top: 14px;
+  margin-top: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1665,7 +1690,7 @@ body {
   border-radius: 999px;
   background: rgba(255, 253, 248, 0.75);
   color: var(--gold);
-  font-size: clamp(12px, 3vw, 14px);
+  font-size: clamp(14px, 3.6vw, 17px);
   font-weight: 700;
   letter-spacing: 0.5px;
   text-decoration: none;
@@ -1712,7 +1737,7 @@ body {
   border-radius: 999px;
   background: linear-gradient(135deg, var(--accent-3), var(--accent-1));
   color: #fffaf2;
-  font-size: clamp(13px, 3.2vw, 15px);
+  font-size: clamp(15px, 3.8vw, 18px);
   font-weight: 800;
   letter-spacing: 1px;
   cursor: pointer;
@@ -1947,6 +1972,21 @@ body {
 .modal-card:not(.has-temple) {
   height: auto;
   align-self: center; /* 解除外框的 stretch，改回垂直置中 */
+}
+
+/* ---------- 手機橫放：左右讓開那兩顆固定按鈕 ----------
+   畫面很矮，視窗上緣一定會碰到左上（邀請函）、右上（音效）那兩顆按鈕，
+   音效鈕還會整個蓋住視窗右上角的關閉鈕。橫的畫面左右有空間，改成往左右讓開。 */
+@media (max-height: 560px) and (orientation: landscape) {
+  .modal-overlay,
+  .invite-overlay,
+  .omamori-overlay,
+  .map-overlay,
+  .quiz-overlay {
+    padding-left: calc(max(14px, env(safe-area-inset-left)) + 50px);
+    padding-right: calc(max(14px, env(safe-area-inset-right)) + 50px);
+  }
+  .modal-card.temple-wide.has-temple { width: 100%; max-width: 860px; }
 }
 
 /* ---------- 邀請函：這張卡走過的路線 ----------
@@ -2248,6 +2288,9 @@ body {
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalName" tabindex="-1">
     <button class="modal-x" id="modalX" aria-label="關閉">×</button>
+    <!-- 兩個 .modal-col：直式螢幕不起作用（display: contents，照原本由上往下排）；
+         手機橫放這種矮又寬的螢幕，才分成左（地點、精舍小卡）右（邀朋友、今日實踐）兩欄 -->
+    <div class="modal-col">
     <div class="modal-place">
       <svg class="modal-plane" viewBox="0 0 72 40" aria-hidden="true">
         <g class="plane-trail" stroke="#e9a35c" stroke-width="2.4" stroke-linecap="round" fill="none">
@@ -2315,12 +2358,15 @@ body {
       </div>
     </figure>
     <!-- 邀朋友：走到有地點的格子時，順勢邀人一起參加寒修行 -->
+    </div>
+    <div class="modal-col">
     <button class="modal-invite-cta" id="modalInviteCta" type="button" hidden>💌 邀朋友一起出發</button>
     <div class="modal-icon" id="modalIcon">✨</div>
     <h2 class="modal-name" id="modalName">格子名稱</h2>
     <div class="modal-num" id="modalNum"></div>
     <p class="modal-quote" id="modalQuote">這裡會顯示一句話。</p>
     <button class="modal-close" id="modalClose">繼續前進</button>
+    </div>
   </div>
 </div>
 
@@ -4890,17 +4936,32 @@ function showTemple(tile) {
 
 /* 有精舍小卡時視窗跟其他視窗一樣高，框裡全部都是字，不放大會上下各空一大片。
    用二分搜尋找出剛好填滿高度的放大倍率 --fit（CSS 裡的字級、間距都乘上它）。
-   地名不會自動換行（只在 <wbr> 斷），另外量一個 --fit-place 當上限，太長時不會擠出框外。 */
+
+   下面這幾段只在標點、空白處換行（CSS word-break: keep-all，才不會斷成「想做得更／好」），
+   所以各自先量一個上限：放到多大時最長的那一句還塞得進一行。實際倍率取 --fit 和上限的較小者，
+   某一段句子長，就只有那一段小一點，其他字照樣放大填滿。
+   真的有一句長到縮到最小都放不下（試算表裡新加的長句），才讓那一段改回可以從中間斷（.fit-loose）。
+
+   手機橫放（.temple-wide）時分成左右兩欄，左欄用 --fit、右欄用 --fit-b，各自填滿自己那一欄；
+   右欄內容少，最多只放到左欄的 1.3 倍，「今日實踐」才不會比地名還大。 */
+const FIT_KEEP_PHRASES = [
+  [modalPlace, "--fit-place", "--fit"],
+  [modalTempleWt, "--fit-wt", "--fit"],
+  [modalInviteCta, "--fit-cta", "--fit-b"],
+  [modalQuote, "--fit-quote", "--fit-b"],
+];
+const FIT_PROPS = ["--fit", "--fit-b", ...FIT_KEEP_PHRASES.map(([, prop]) => prop)];
+const [modalColA, modalColB] = modalCard.querySelectorAll(".modal-col");
+
 function fitModalText() {
   if (!modalCard.classList.contains("has-temple")) {
-    modalCard.style.removeProperty("--fit");
-    modalCard.style.removeProperty("--fit-place");
+    FIT_PROPS.forEach((p) => modalCard.style.removeProperty(p));
+    FIT_KEEP_PHRASES.forEach(([el]) => el.classList.remove("fit-loose"));
     return;
   }
   const set = (name, v) => modalCard.style.setProperty(name, v.toFixed(3));
-  const search = (apply, fits) => {
-    let lo = 0.6;
-    let hi = 1.8;
+  const search = (apply, fits, hi = 1.8) => {
+    let lo = Math.min(0.6, hi);
     for (let i = 0; i < 8; i++) {
       const mid = (lo + hi) / 2;
       apply(mid);
@@ -4910,17 +4971,32 @@ function fitModalText() {
     apply(lo);
     return lo;
   };
-  const placeMax = search(
-    (v) => set("--fit-place", v),
-    () => modalPlace.scrollWidth <= modalPlace.clientWidth + 1
-  );
-  search(
-    (v) => {
-      set("--fit", v);
-      set("--fit-place", Math.min(v, placeMax));
-    },
-    () => modalCard.scrollHeight <= modalCard.clientHeight + 1
-  );
+  const caps = FIT_KEEP_PHRASES.map(([el, prop]) => {
+    el.classList.remove("fit-loose");
+    const oneLineFits = () => el.scrollWidth <= el.clientWidth + 1;
+    const cap = search((v) => set(prop, v), oneLineFits);
+    if (oneLineFits()) return cap;
+    el.classList.add("fit-loose");
+    return search((v) => set(prop, v), oneLineFits);
+  });
+  const twoCols = modalCard.classList.contains("temple-wide");
+  const fitGroup = (group, fits, hi) =>
+    search((v) => {
+      set(group, v);
+      FIT_KEEP_PHRASES.forEach(([, prop, g], i) => {
+        if (!twoCols || g === group) set(prop, Math.min(v, caps[i]));
+      });
+    }, fits, hi);
+
+  if (!twoCols) {
+    modalCard.style.removeProperty("--fit-b");
+    fitGroup("--fit", () => modalCard.scrollHeight <= modalCard.clientHeight + 1);
+    return;
+  }
+  const cs = getComputedStyle(modalCard);
+  const innerH = modalCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const fitA = fitGroup("--fit", () => modalColA.offsetHeight <= innerH + 1);
+  fitGroup("--fit-b", () => modalColB.offsetHeight <= innerH + 1, Math.min(1.8, fitA * 1.3));
 }
 
 // 矮又寬的螢幕（筆電橫放）：卡片加寬，省下垂直空間
@@ -5020,7 +5096,8 @@ function openModal(tile) {
   if (modalInviteCta) {
     if (tile.place) {
       modalInviteCta.hidden = false;
-      modalInviteCta.textContent = `💌 邀朋友從${tile.place.country}一起出發，參加2027年寒修行`;
+      // 💌 後面用不換行空白，換行時信封不會自己落單在第一行
+      modalInviteCta.textContent = `💌 邀朋友從${tile.place.country}一起出發，參加2027年寒修行`;
     } else {
       modalInviteCta.hidden = true;
     }
@@ -6711,5 +6788,36 @@ function init() {
 
 init();
 </script>
-</body>
+<script>
+window.__WT_ALL = ["(摘錄《這時候。深呼吸》)心痛悲傷時，失去信心時，請閉上眼睛想一想，自己是與佛陀同在的。", "(摘錄《這時候。深呼吸》)用一句話，或一個動作說聲「早安!」、「你好!」，交流是從打招呼開始的。", "(摘錄《這時候。深呼吸》)由於你的溫柔，讓我體會到佛陀的慈心， 謝謝！", "(摘錄《這時候。深呼吸》)很想拼命去做，這樣是很棒的 ，可是急著想把事情做完，這樣就容易累了。", "(摘錄《這時候。深呼吸》)或許不要太勉強自己 ，從能做的一點一點開始， 這樣也能夠完成。", "(摘錄《這時候。深呼吸》)佛陀在每個人的心裡面，我們都有一點想要溫暖待人。", "(摘錄《這時候。深呼吸》)想要去幫助人， 想要誠實，這樣小小的心意，就是一尊小小的佛陀。", "(摘錄《這時候。深呼吸》)外表漂亮是很好的，可是呢，說話和態度也能更加真誠，那就更美麗了。", "(摘錄《這時候。深呼吸》)開朗坦誠、和藹可親，每個人都擁有和別人不一樣的特質。", "(摘錄《這時候。深呼吸》)想要努力，想做得更好，這也是一種幸福。", "(摘錄《這時候。深呼吸》)讓人覺得「這個人真好!」， 這樣的優點你也一定有。", "(摘錄《這時候。深呼吸》)與某個人相處，這個人或許是佛陀讓我們得以遇見的貴人。", "(摘錄《這時候。深呼吸》)別認為你自己的能力不夠，佛陀需要你這樣的人，有人也需要你。", "(摘錄《這時候。深呼吸》)即使能為他分擔一點點也好，這樣的真誠，一定可以與對方的心相通。", "(摘錄《這時候。深呼吸》)有時會想喘口氣吧? 那時我就做個深呼吸，然後跟自己說:「 再繼續努力吧!」", "(摘錄《真如人生》)「做得好!善哉!善哉!」。", "(摘錄《真如人生》)先定出自己的方向，然後請教自己信賴和敬重的人。", "(摘錄《真如人生》)誠實面對自己的感覺是很重要的。", "(摘錄《真如人生》)一定要重新再來，絕不放棄。", "(摘錄《真如人生》)如果能對身邊的事物秉持感謝，一定會發現，自己不是孤零零的一個人，而是隨時隨地都受到保佑。", "(摘錄《真如人生》)如果動善念，行善行，就會有善果，命運就會走向光明。", "(摘錄《真如人生》)⼼存感謝，是通往幸福道路的真理。", "(摘錄《真如人生》)「懂的感謝的⼈，內⼼是善美的。」", "(摘錄《真如人生》)如果我們珍惜自然，自然也會珍惜我們。", "(摘錄《真如人生》)當我們尊重別人，別人也會尊重我們，進而共同孕育和諧。", "(摘錄《真如人生》)只要能為他人，不顧己利，那麼一定能發現生命的意義。", "(摘錄《真如人生》)要實現夢想，正確認識、認清現在的自己是非常重要的。", "(摘錄《真如人生》)用心聽取對方的意見跟指正，更能有所成長。", "(摘錄《真如人生》)讓我們感謝這些被視為理所(當然的事情。", "(摘錄《真如人生》)所有生命都是有意義的，每一個人的内心都擁有珍貴、無可取代的特質。", "(摘錄《真如人生》)抬起頭、深呼吸，一步一步走出去，積極面對人生。", "(摘錄《真如人生》)失敗時要勇敢的告訴自己:「我不會就此放棄!我的人生從這一刻開始!」。", "(摘錄《真如人生》)或許過去曾經失敗過，但是未來還是屬於自己的，不屈饒，以不放棄的精神創造自己的未來。", "(摘錄《真如人生》)如果遇事能保持毅力堅持下去，就能培養出不屈撓的耐力。", "(摘錄《真如人生》)姑且把無法改變的事放置一旁，先去做自己做得到，可以改變的事。", "(摘錄《真如人生》)從自己與身邊的人心靈互相溝通開始，就能夠促成世界和平。"];
+window.__stress = () => {
+  const savedWt = WT.rows, savedY = YUANGE.rows;
+  const places = [/聖地親苑/, /夏威夷米利拉尼/, /斯里蘭卡/, /西雅圖/].map(re => TEMPLE_LIST.find(p => re.test(p.name)));
+  const longestY = YUANGE.rows.reduce((a, b) => b.length > a.length ? b : a);
+  const issues = []; const fits = []; const wts = [];
+  for (const place of places) for (const row of __WT_ALL) {
+    WT.rows = [row]; YUANGE.rows = [longestY];
+    openModal({ type: 'regular', name: place.short, fullName: place.name, icon: '⛩️', place, quote: '' });
+    const els = { place: modalPlace, wt: modalTempleWt, cta: modalInviteCta, quote: modalQuote, en: modalPlaceEn };
+    const over = Object.entries(els).filter(([, el]) => el.scrollWidth > el.clientWidth + 1).map(([k]) => k);
+    const loose = Object.entries(els).filter(([, el]) => el.classList.contains('fit-loose')).map(([k]) => k);
+    const fill = modalCard.scrollHeight - modalCard.clientHeight;
+    fits.push(+modalCard.style.getPropertyValue('--fit')); wts.push(+modalCard.style.getPropertyValue('--fit-wt'));
+    if (over.length || loose.length || fill > 1) issues.push(place.short + ' | ' + row.slice(row.indexOf(')') + 1, row.indexOf(')') + 12) + ' over=' + over + ' loose=' + loose + ' fill=' + fill);
+    modalOverlay.classList.remove('show');
+  }
+  WT.rows = savedWt; YUANGE.rows = savedY;
+  return { vw: innerWidth, vh: innerHeight, wide: modalCard.classList.contains('temple-wide'), cases: fits.length,
+    fit: [Math.min(...fits).toFixed(2), Math.max(...fits).toFixed(2)], wt: [Math.min(...wts).toFixed(2), Math.max(...wts).toFixed(2)],
+    issues: issues.slice(0, 8), issueCount: issues.length };
+};
+window.__show = (re, wtIndex) => {
+  const place = TEMPLE_LIST.find(p => re.test(p.name));
+  const saved = WT.rows; WT.rows = [__WT_ALL[wtIndex]];
+  modalOverlay.classList.remove('show');
+  openModal({ type: 'regular', name: place.short, fullName: place.name, icon: '⛩️', place, quote: '' });
+  WT.rows = saved;
+  return { fit: modalCard.style.getPropertyValue('--fit'), wt: modalCard.style.getPropertyValue('--fit-wt'), fill: modalCard.scrollHeight + '/' + modalCard.clientHeight };
+};
+</script></body>
 </html>

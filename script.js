@@ -966,17 +966,32 @@ function showTemple(tile) {
 
 /* 有精舍小卡時視窗跟其他視窗一樣高，框裡全部都是字，不放大會上下各空一大片。
    用二分搜尋找出剛好填滿高度的放大倍率 --fit（CSS 裡的字級、間距都乘上它）。
-   地名不會自動換行（只在 <wbr> 斷），另外量一個 --fit-place 當上限，太長時不會擠出框外。 */
+
+   下面這幾段只在標點、空白處換行（CSS word-break: keep-all，才不會斷成「想做得更／好」），
+   所以各自先量一個上限：放到多大時最長的那一句還塞得進一行。實際倍率取 --fit 和上限的較小者，
+   某一段句子長，就只有那一段小一點，其他字照樣放大填滿。
+   真的有一句長到縮到最小都放不下（試算表裡新加的長句），才讓那一段改回可以從中間斷（.fit-loose）。
+
+   手機橫放（.temple-wide）時分成左右兩欄，左欄用 --fit、右欄用 --fit-b，各自填滿自己那一欄；
+   右欄內容少，最多只放到左欄的 1.3 倍，「今日實踐」才不會比地名還大。 */
+const FIT_KEEP_PHRASES = [
+  [modalPlace, "--fit-place", "--fit"],
+  [modalTempleWt, "--fit-wt", "--fit"],
+  [modalInviteCta, "--fit-cta", "--fit-b"],
+  [modalQuote, "--fit-quote", "--fit-b"],
+];
+const FIT_PROPS = ["--fit", "--fit-b", ...FIT_KEEP_PHRASES.map(([, prop]) => prop)];
+const [modalColA, modalColB] = modalCard.querySelectorAll(".modal-col");
+
 function fitModalText() {
   if (!modalCard.classList.contains("has-temple")) {
-    modalCard.style.removeProperty("--fit");
-    modalCard.style.removeProperty("--fit-place");
+    FIT_PROPS.forEach((p) => modalCard.style.removeProperty(p));
+    FIT_KEEP_PHRASES.forEach(([el]) => el.classList.remove("fit-loose"));
     return;
   }
   const set = (name, v) => modalCard.style.setProperty(name, v.toFixed(3));
-  const search = (apply, fits) => {
-    let lo = 0.6;
-    let hi = 1.8;
+  const search = (apply, fits, hi = 1.8) => {
+    let lo = Math.min(0.6, hi);
     for (let i = 0; i < 8; i++) {
       const mid = (lo + hi) / 2;
       apply(mid);
@@ -986,17 +1001,32 @@ function fitModalText() {
     apply(lo);
     return lo;
   };
-  const placeMax = search(
-    (v) => set("--fit-place", v),
-    () => modalPlace.scrollWidth <= modalPlace.clientWidth + 1
-  );
-  search(
-    (v) => {
-      set("--fit", v);
-      set("--fit-place", Math.min(v, placeMax));
-    },
-    () => modalCard.scrollHeight <= modalCard.clientHeight + 1
-  );
+  const caps = FIT_KEEP_PHRASES.map(([el, prop]) => {
+    el.classList.remove("fit-loose");
+    const oneLineFits = () => el.scrollWidth <= el.clientWidth + 1;
+    const cap = search((v) => set(prop, v), oneLineFits);
+    if (oneLineFits()) return cap;
+    el.classList.add("fit-loose");
+    return search((v) => set(prop, v), oneLineFits);
+  });
+  const twoCols = modalCard.classList.contains("temple-wide");
+  const fitGroup = (group, fits, hi) =>
+    search((v) => {
+      set(group, v);
+      FIT_KEEP_PHRASES.forEach(([, prop, g], i) => {
+        if (!twoCols || g === group) set(prop, Math.min(v, caps[i]));
+      });
+    }, fits, hi);
+
+  if (!twoCols) {
+    modalCard.style.removeProperty("--fit-b");
+    fitGroup("--fit", () => modalCard.scrollHeight <= modalCard.clientHeight + 1);
+    return;
+  }
+  const cs = getComputedStyle(modalCard);
+  const innerH = modalCard.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const fitA = fitGroup("--fit", () => modalColA.offsetHeight <= innerH + 1);
+  fitGroup("--fit-b", () => modalColB.offsetHeight <= innerH + 1, Math.min(1.8, fitA * 1.3));
 }
 
 // 矮又寬的螢幕（筆電橫放）：卡片加寬，省下垂直空間
@@ -1096,7 +1126,8 @@ function openModal(tile) {
   if (modalInviteCta) {
     if (tile.place) {
       modalInviteCta.hidden = false;
-      modalInviteCta.textContent = `💌 邀朋友從${tile.place.country}一起出發，參加2027年寒修行`;
+      // 💌 後面用不換行空白，換行時信封不會自己落單在第一行
+      modalInviteCta.textContent = `💌 邀朋友從${tile.place.country}一起出發，參加2027年寒修行`;
     } else {
       modalInviteCta.hidden = true;
     }
