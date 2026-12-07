@@ -42,7 +42,7 @@ function renderInviteCardDraft(opts = {}) {
     eyebrow = "誠摯邀請",
     title = "寒修行",
     tagline = "反省．充實．重整",
-    body = "回望初心 重心出發 👣👣",
+    body = "回望初心 從心出發 👣👣",
     // 開白／中願／結願三階段，寫法沿用官網 shinnyo-en.org.tw 當季公告
     // （只寫月/日和星期，不寫年份——跟官網那頁本身的寫法一致，年份交給下面的 yearLabel）
     //

@@ -322,18 +322,18 @@ body {
   font-size: clamp(13px, 3.4cqw, 30px);
   line-height: 1;
 }
-/* 有配到地點的格子：小圖示可以點，看那個地方在 Google 地圖上的位置 */
-.tile .tile-icon.tile-icon-mappable {
+/* 有配到地點的格子：地點文字可以點，看那個地方在 Google 地圖上的位置 */
+.tile .tile-name.tile-name-mappable {
   cursor: pointer;
-  border-radius: 50%;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  border-radius: 6px;
+  transition: transform 0.15s ease, color 0.15s ease;
 }
-.tile .tile-icon.tile-icon-mappable:hover,
-.tile .tile-icon.tile-icon-mappable:focus-visible {
-  transform: scale(1.18);
-  filter: drop-shadow(0 0 0.3em rgba(var(--gold-rgb), 0.9));
+.tile .tile-name.tile-name-mappable:hover,
+.tile .tile-name.tile-name-mappable:focus-visible {
+  transform: scale(1.06);
+  color: var(--gold);
 }
-.tile .tile-icon.tile-icon-mappable:focus-visible {
+.tile .tile-name.tile-name-mappable:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
@@ -720,8 +720,8 @@ body {
   max-height: 90vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: none; /* 不顯示捲軸；內容會由 fitModal() 縮照片塞進畫面 */
-  padding: var(--pad-top) var(--pad-x) clamp(24px, 5vw, 40px);
+  scrollbar-width: none; /* 不顯示捲軸；內容太高時卡片本身還是能捲動 */
+  padding: var(--pad-top) var(--pad-x) clamp(18px, 4vw, 30px);
   border-radius: 28px;
   text-align: center;
   background:
@@ -770,6 +770,20 @@ body {
   text-wrap: balance;
   word-break: keep-all; /* 只在 <wbr> 處換行，不會切成「墨西／哥」 */
 }
+/* 英文名稱：名稱那一排底下獨立一行，整個寬度都能用（資料在 temples.js 的 en 欄位）。
+   字級固定是地名的 0.46 倍，跟著地名一起縮放；右邊內距跟 .modal-place 一樣，兩行的中心才對齊。 */
+.modal-place-en {
+  margin: -0.2em 0 0.6em;
+  padding-right: 36px;
+  font-size: calc(clamp(23px, 5.8vw, 35px) * 0.46 * var(--fit-place, var(--fit, 1)));
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.5px;
+  color: var(--accent-3);
+  opacity: 0.85;
+  text-wrap: balance;
+}
+.modal-place-en:empty { display: none; }
 /* 括號裡的地區（例如「法國巴黎」）縮小放第二行 */
 .modal-place-sub {
   display: block;
@@ -863,49 +877,57 @@ body {
   .modal-overlay.show .modal-globe { animation: none; }
 }
 
-/* 精舍小卡：照片＋國家洲別 */
+/* 精舍小卡：隨機抽一句機會／命運法語＋國家洲別（不再放照片） */
 .modal-temple {
-  /* 底下緊接著「邀朋友」那顆按鈕，間距留太多會在照片和按鈕之間空出一條帶子，
+  /* 底下緊接著「邀朋友」那顆按鈕，間距留太多會在小卡和按鈕之間空出一條帶子，
      所以這裡收到只剩分隔用的最小間距；按鈕自己的 margin-top 設 0，
      相鄰 margin 會合併成兩者的最大值，只改一邊是推不上去的。 */
-  margin: 0 0 clamp(4px, 1.2vw, 8px);
+  margin: 0 0 calc(8px * var(--fit, 1));
   text-align: left;
 }
 .modal-temple[hidden] { display: none; }
-.modal-temple-photo {
-  position: relative; /* 國家洲別那行壓在照片右上角，定位基準就是這一塊 */
-  aspect-ratio: 4 / 3;
-  max-height: 34vh;
+/* 小卡裡的字級、內距都乘上 --fit（見 fitModalText()），放大時比例不變 */
+.modal-temple-card {
   margin: 0 auto;
+  padding: calc(clamp(12px, 3vw, 18px) * var(--fit, 1)) calc(clamp(14px, 3.6vw, 20px) * var(--fit, 1));
   border-radius: 18px;
-  overflow: hidden;
   background: rgba(var(--accent-3-rgb), 0.16);
   box-shadow: 0 10px 24px rgba(var(--shadow-rgb), 0.22);
   border: 3px solid #fffaf2;
+  text-align: center;
 }
-.modal-temple-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.modal-temple-photo img.loaded { opacity: 1; }
-/* 國家洲別：壓在照片右上角，不在照片下面另外佔一行。
-   照片上半部常常是天空（亮的），金色的字會看不見，所以墊一層半透明深色底。
-   照片那塊有 overflow:hidden 和圓角，所以貼齊邊角也不會超出圓角外面。 */
-.modal-temple-meta {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  max-width: calc(100% - 20px);
+/* 只在標點、空白處換行（不會斷成「想做得更／好」）；
+   真的有一段長到一行放不下時，overflow-wrap 才允許從中間斷，不會擠出框外 */
+.modal-temple-wt {
   margin: 0;
-  padding: 4px 12px;
+  font-size: calc(clamp(17px, 4.6vw, 22px) * var(--fit, 1));
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--text);
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* 出處獨立一行，寫法跟御守視窗的署名一樣 */
+.modal-temple-src {
+  margin: 0.3em 0 0;
+  font-size: calc(clamp(13px, 3.4vw, 16px) * var(--fit, 1));
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--gold);
+}
+.modal-temple-src:empty { display: none; }
+.modal-temple-src::before { content: "\2014\2009"; opacity: 0.55; }
+.modal-temple-src::after { content: "\2009\2014"; opacity: 0.55; }
+.modal-temple-meta {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.6em 0 0;
+  padding: 0.25em 0.8em;
   border-radius: 999px;
   background: rgba(38, 26, 14, 0.58);
   color: #fff4df;
-  font-size: clamp(13px, 3.2vw, 16px);
+  font-size: calc(clamp(13px, 3.2vw, 16px) * var(--fit, 1));
   font-weight: 700;
   letter-spacing: 1px;
   white-space: nowrap;
@@ -919,44 +941,46 @@ body {
   display: block;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto;
-  padding: 8px 20px;
+  margin: 0 auto 0.8em;
+  padding: 0.45em 1.15em;
   border: 1.5px solid rgba(var(--gold-rgb), 0.5);
   border-radius: 999px;
   background: rgba(255, 250, 242, 0.7);
   color: var(--gold);
-  font-size: clamp(13px, 3.3vw, 15px);
+  font-size: calc(clamp(14px, 3.6vw, 16px) * var(--fit, 1));
   font-weight: 700;
   text-align: center;
   line-height: 1.4;
+  text-wrap: balance;
+  word-break: keep-all; /* 兩行時在「，」後面斷，不會斷成「一起出／發」 */
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: background 0.15s ease, transform 0.15s ease;
 }
 .modal-invite-cta:hover { background: #fff; transform: translateY(-1px); }
 .modal-invite-cta[hidden] { display: none; }
 
-/* 有照片時，照片取代大圖示，其他間距收緊，讓整張卡片不必捲動 */
+/* 有精舍小卡時：視窗跟其他視窗一樣高（見檔案後段「彈出視窗統一尺寸」），框裡全部都是字。
+   fitModalText() 量出 --fit，所有字級乘上它，放大到剛好填滿高度，上下不留一大片空白；
+   地名另外受寬度限制（--fit-place）。間距一律用 em，跟著字一起縮放。 */
 .modal-card::-webkit-scrollbar { display: none; }
-.modal-card.has-temple { --pad-top: clamp(20px, 4vw, 34px); }
+.modal-card.has-temple { --pad-top: clamp(14px, 3vw, 24px); }
 .modal-card.has-temple .modal-icon { display: none; }
 .modal-card.has-temple .modal-place {
-  font-size: clamp(22px, 5.6vw, 34px);
-  margin-bottom: clamp(8px, 2vw, 14px);
+  font-size: calc(clamp(23px, 5.8vw, 35px) * var(--fit-place, var(--fit, 1)));
+  margin-bottom: 0.35em;
 }
-.modal-card.has-temple .modal-name { margin-bottom: 8px; font-size: clamp(20px, 5vw, 28px); }
-.modal-card.has-temple .modal-quote { margin-bottom: clamp(14px, 3vw, 24px); line-height: 1.6; }
+.modal-card.has-temple .modal-name { margin-bottom: 0.2em; font-size: calc(clamp(22px, 5.6vw, 30px) * var(--fit, 1)); }
+.modal-card.has-temple .modal-num { font-size: calc(clamp(18px, 4.4vw, 24px) * var(--fit, 1)); }
+.modal-card.has-temple .modal-quote { margin-bottom: 0.75em; font-size: calc(clamp(19px, 5.2vw, 27px) * var(--fit, 1)); line-height: 1.5; }
+.modal-card.has-temple .modal-close { padding: 0.72em 2.1em; font-size: calc(clamp(16px, 3.8vw, 19px) * var(--fit, 1)); }
 
-/* 矮又寬的螢幕：卡片加寬，照片在左、國家在右 */
+/* 矮又寬的螢幕：卡片加寬，省垂直空間 */
 .modal-card.temple-wide.has-temple {
   width: min(94vw, 860px);
   max-height: 94vh;
   --pad-top: 18px;
 }
-/* 矮又寬的螢幕原本是「照片左、國家洲別右」的兩欄排法，為的是省垂直空間。
-   現在那行字壓在照片上、完全不佔高度了，右欄會變成空的，所以兩欄排法拿掉，
-   改成照片置中、用 max-height 控制高度，一樣不會把卡片撐高。 */
-.modal-card.temple-wide .modal-temple-photo { max-height: 52vh; }
-.modal-card.temple-wide.has-temple .modal-place { margin-bottom: 8px; }
 .modal-card.temple-wide.has-temple .modal-plane,
 .modal-card.temple-wide.has-temple .modal-globe { width: 1.4em; }
 
@@ -1050,13 +1074,10 @@ body {
 }
 
 /* ---------- responsive ---------- */
-/* short landscape screens: tiles are flat, show icons only */
+/* short landscape screens: tiles are flat, show names only
+   (地點文字現在是點擊看地圖的目標，不能跟著隱藏，所以改成一律藏圖示省空間) */
 @media (max-height: 560px) and (orientation: landscape) {
-  .tile .tile-name { display: none; }
-  .tile.type-chance .tile-name,
-  .tile.type-fate .tile-name { display: block; }
-  .tile.type-chance .tile-icon,
-  .tile.type-fate .tile-icon { display: none; }
+  .tile .tile-icon { display: none; }
 }
 
 @media (max-width: 400px) {
@@ -1847,7 +1868,7 @@ body {
 /* ========== 彈出視窗統一尺寸（電腦、手機都一樣）==========
    原本四個視窗各有各的寬高（今日實踐 580、邀請函 520、御守 430、地圖 640），
    開起來大小不一。這裡統一成同一個框：同寬、同高、內容垂直置中。
-   裡面的圖會由 fitModal() / fitInviteCard() 長大去填滿這個框，不會空一片。
+   裡面的內容會由 fitModalText()（放大文字）／fitInviteCard()（放大圖）去填滿這個框，不會空一片。
    放在各自的規則後面，所以會蓋掉上面那些個別設定。 */
 .modal-overlay,
 .invite-overlay,
@@ -1907,9 +1928,9 @@ body {
   }
 }
 
-/* 機會／命運這種沒有照片的格子不要撐滿：
-   框裡沒有可以放大的圖，硬撐成跟其他視窗一樣高只會上下空一片。
-   has-temple 這個 class 是 showTemple() 在有精舍照片時才加上去的。 */
+/* 機會／命運這種沒有精舍小卡的格子不要撐滿：
+   內容少，硬撐成跟其他視窗一樣高只會上下空一片。
+   has-temple 這個 class 是 showTemple() 在有精舍小卡時才加上去的。 */
 .modal-card:not(.has-temple) {
   height: auto;
   align-self: center; /* 解除外框的 stretch，改回垂直置中 */

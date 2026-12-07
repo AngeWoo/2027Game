@@ -382,6 +382,7 @@ const modalCard = document.getElementById("modalCard");
 const modalIcon = document.getElementById("modalIcon");
 const modalInviteCta = document.getElementById("modalInviteCta");
 const modalPlace = document.getElementById("modalPlace");
+const modalPlaceEn = document.getElementById("modalPlaceEn");
 const modalName = document.getElementById("modalName");
 const modalQuote = document.getElementById("modalQuote");
 const modalNum = document.getElementById("modalNum");
@@ -937,21 +938,11 @@ const LAND_SOUND = {
   regular: () => SFX.landRegular(),
 };
 
-// ---------- 精舍小卡（照片＋國家洲別，資料在 temples.js） ----------
+// ---------- 精舍小卡（隨機抽一句機會／命運法語＋國家洲別，資料在 temples.js） ----------
 const modalTemple = document.getElementById("modalTemple");
-const modalTempleImg = document.getElementById("modalTempleImg");
+const modalTempleWt = document.getElementById("modalTempleWt");
+const modalTempleSrc = document.getElementById("modalTempleSrc");
 const modalTempleMeta = document.getElementById("modalTempleMeta");
-const templeImgCache = new Map();
-
-// 棋子還在走的時候先把落點的照片抓下來，彈窗打開就不用等
-function preloadTemple(tile) {
-  const src = tile && tile.place && tile.place.img;
-  if (!src || templeImgCache.has(src)) return;
-  const img = new Image();
-  img.decoding = "async";
-  img.src = src;
-  templeImgCache.set(src, img);
-}
 
 function showTemple(tile) {
   const place = tile.type === "regular" ? tile.place : null;
@@ -963,77 +954,61 @@ function showTemple(tile) {
   }
   modalTemple.hidden = false;
   modalCard.classList.add("has-temple");
-  modalTempleImg.classList.remove("loaded");
-  modalTempleImg.onload = () => modalTempleImg.classList.add("loaded");
-  modalTempleImg.onerror = () => {
-    modalTemple.hidden = true;
-    modalCard.classList.remove("has-temple");
-  };
-  modalTempleImg.alt = place.name;
-  modalTempleImg.src = place.img;
-  if (modalTempleImg.complete && modalTempleImg.naturalWidth) modalTempleImg.classList.add("loaded");
+
+  // 原本這裡放精舍照片，現在改成跟機會／命運同一個語庫，隨機抽一句法語；出處另起一行
+  const wt = parseWt(pickFrom(WT));
+  modalTempleWt.textContent = wt.text;
+  modalTempleSrc.textContent = wt.source;
 
   // 不放國旗 emoji：Windows 不支援，會顯示成「KE」這種字母
   modalTempleMeta.textContent = "📍 " + [place.country, place.continent].filter(Boolean).join("・");
-  fitModal();
-  setTimeout(fitModal, 400);
 }
 
-// 卡片內容比畫面高時，把照片縮矮（最矮 90px），讓整張卡片不用捲動
-const PHOTO_MIN = 90;
-function fitModal() {
-  const photo = modalTemple && !modalTemple.hidden ? modalTemple.querySelector(".modal-temple-photo") : null;
-  if (!photo) return;
-  photo.style.height = "";
-  photo.style.aspectRatio = "";
-  photo.style.maxHeight = "";
-  // 照片在左、文字在右的寬螢幕排法不動，照片高度跟著文字走
-  if (modalCard.classList.contains("temple-wide")) return;
-
-  // 視窗現在是固定高度，scrollHeight 會等於 clientHeight，直接比較量不出內容多高。
-  // 要先讓高度跟著內容走 —— 而且光設 height:auto 沒用：卡片是外框的 flex 子項，
-  // 外框的 align-items:stretch 會把它拉滿，所以 align-self 也要一起解除。
-  function contentGap() {
-    const keepH = modalCard.style.height;
-    const keepA = modalCard.style.alignSelf;
-    modalCard.style.alignSelf = "center";
-    modalCard.style.height = "auto";
-    const contentH = modalCard.scrollHeight;
-    modalCard.style.height = keepH;
-    modalCard.style.alignSelf = keepA;
-    return contentH - modalCard.clientHeight; // 正的＝塞不下，負的＝還有空間
+/* 有精舍小卡時視窗跟其他視窗一樣高，框裡全部都是字，不放大會上下各空一大片。
+   用二分搜尋找出剛好填滿高度的放大倍率 --fit（CSS 裡的字級、間距都乘上它）。
+   地名不會自動換行（只在 <wbr> 斷），另外量一個 --fit-place 當上限，太長時不會擠出框外。 */
+function fitModalText() {
+  if (!modalCard.classList.contains("has-temple")) {
+    modalCard.style.removeProperty("--fit");
+    modalCard.style.removeProperty("--fit-place");
+    return;
   }
-
-  // 一次算不準：照片一改高度，標題和內文會重新換行，高度又變了。
-  // 所以反覆調整幾次讓它收斂，而不是一次算死。
-  photo.style.aspectRatio = "auto";
-  photo.style.maxHeight = "none"; // CSS 上有 max-height: 34vh 的上限，要先解開才長得大
-  for (let i = 0; i < 4; i++) {
-    const gap = contentGap();
-    if (gap > 0) {
-      const next = Math.max(PHOTO_MIN, photo.offsetHeight - gap - 2);
-      if (next === photo.offsetHeight) break;
-      photo.style.height = `${next}px`;
-    } else if (gap < -8) {
-      photo.style.height = `${photo.offsetHeight - gap - 6}px`;
-    } else {
-      break;
+  const set = (name, v) => modalCard.style.setProperty(name, v.toFixed(3));
+  const search = (apply, fits) => {
+    let lo = 0.6;
+    let hi = 1.8;
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      apply(mid);
+      if (fits()) lo = mid;
+      else hi = mid;
     }
-  }
+    apply(lo);
+    return lo;
+  };
+  const placeMax = search(
+    (v) => set("--fit-place", v),
+    () => modalPlace.scrollWidth <= modalPlace.clientWidth + 1
+  );
+  search(
+    (v) => {
+      set("--fit", v);
+      set("--fit-place", Math.min(v, placeMax));
+    },
+    () => modalCard.scrollHeight <= modalCard.clientHeight + 1
+  );
 }
-// 矮又寬的螢幕（筆電橫放）：照片放左邊、文字放右邊，省下垂直空間
+
+// 矮又寬的螢幕（筆電橫放）：卡片加寬，省下垂直空間
 const templeWideMQ = window.matchMedia("(max-height: 760px) and (min-width: 700px)");
 function applyTempleWide() {
   modalCard.classList.toggle("temple-wide", templeWideMQ.matches);
 }
 applyTempleWide();
-templeWideMQ.addEventListener("change", () => {
-  applyTempleWide();
-  fitModal();
-});
+templeWideMQ.addEventListener("change", applyTempleWide);
 
 // 彈窗標題：只在「真如苑／精舍／佈教所」等詞的邊界換行；括號內的地區縮小放第二行
-function setPlaceName(full) {
+function setPlaceName(full, en) {
   const m = full.match(/^(.*?)[（(]([^）)]*)[）)]$/);
   const main = m ? m[1] : full;
   const parts = main
@@ -1048,6 +1023,8 @@ function setPlaceName(full) {
   });
   if (m) nodes.push(Object.assign(document.createElement("span"), { className: "modal-place-sub", textContent: m[2] }));
   modalPlace.replaceChildren(...nodes);
+  // 英文名稱（temples.js 的 en 欄位）：在名稱那一排的正下方，沒有就整行收起來
+  modalPlaceEn.textContent = en || "";
 }
 
 // ---------- 地圖小視窗：點棋盤格子上的小圖示，看 Google 地圖上的位置 ----------
@@ -1086,20 +1063,20 @@ if (mapOverlay) {
   });
 }
 
-// 棋盤格子上的小圖示：點下去看那個地點在 Google 地圖上的位置（跟擲骰子、走格子是各自獨立的）
+// 棋盤格子上的地點文字：點下去看那個地點在 Google 地圖上的位置（跟擲骰子、走格子是各自獨立的）
 function wireTileMapIcon(el, tile) {
-  const icon = el.querySelector(".tile-icon");
-  if (!icon) return;
-  icon.classList.add("tile-icon-mappable");
-  icon.setAttribute("role", "button");
-  icon.setAttribute("tabindex", "0");
-  icon.setAttribute("aria-label", `在 Google 地圖查看「${tile.place.name}」`);
+  const label = el.querySelector(".tile-name");
+  if (!label) return;
+  label.classList.add("tile-name-mappable");
+  label.setAttribute("role", "button");
+  label.setAttribute("tabindex", "0");
+  label.setAttribute("aria-label", `在 Google 地圖查看「${tile.place.name}」`);
   const open = (e) => {
     e.stopPropagation();
     openPlaceMap(tile.place);
   };
-  icon.addEventListener("click", open);
-  icon.addEventListener("keydown", (e) => {
+  label.addEventListener("click", open);
+  label.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       open(e);
@@ -1114,7 +1091,7 @@ function openModal(tile) {
   const isLuck = tile.type === "chance" || tile.type === "fate";
   const q = isLuck ? parseWt(pickFrom(WT)) : parseYuange(pickFrom(YUANGE));
   modalIcon.innerHTML = tile.icon;
-  setPlaceName(tile.fullName || tile.name);
+  setPlaceName(tile.fullName || tile.name, tile.place && tile.place.en);
   showTemple(tile);
   if (modalInviteCta) {
     if (tile.place) {
@@ -1127,7 +1104,7 @@ function openModal(tile) {
   modalName.textContent = q.source || (isLuck ? tile.name : "今日實踐");
   modalNum.textContent = q.num ? `《${q.num}》` : "";
   modalQuote.textContent = q.text || tile.quote;
-  fitModal(); // 文字都放好之後再量一次高度
+  fitModalText(); // 視窗還是透明的，但已經排好版，可以直接量
   afterModal = true; // 每一格關閉後都接一個小視窗（機會／命運也含在內）
   modalOverlay.classList.add("show");
   dialogOpened(modalCard, modalClose);
@@ -2668,7 +2645,6 @@ async function handleRoll() {
 
   const values = Array.from({ length: DICE_COUNT }, () => 1 + Math.floor(Math.random() * 6));
   const roll = values.reduce((a, b) => a + b, 0);
-  preloadTemple(TILES[(position + roll) % TILE_COUNT]);
 
   await rollDiceAnimation(values);
   await delay(150);
@@ -2693,6 +2669,7 @@ function handleResize() {
   resizeRAF = requestAnimationFrame(() => {
     fitBoard();
     moveTokenTo(position, false);
+    fitModalText();
   });
 }
 
