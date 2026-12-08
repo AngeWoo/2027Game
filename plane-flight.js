@@ -108,6 +108,8 @@ function flyPlaneTo(from, to, opts = {}) {
   label.textContent = "回歸親苑-親苑號";
   label.setAttribute("aria-hidden", "true");
   document.body.appendChild(label);
+  // 字放大之後比飛機寬不少，飛到畫面邊緣時整串會被切掉，所以水平位置夾在畫面內。
+  const labelHalfW = label.offsetWidth / 2;
   const stopSound = playSound ? playSound(duration) : null;
 
   let raf = 0;
@@ -139,7 +141,11 @@ function flyPlaneTo(from, to, opts = {}) {
     const halfHeight = (Math.abs(Math.sin(radians)) * size +
       Math.abs(Math.cos(radians)) * size * PLANE_RATIO) / 2;
     label.style.opacity = String(opacity);
-    label.style.transform = "translate(" + pos.x + "px," + (pos.y - halfHeight - 8) +
+    const labelX = Math.min(
+      Math.max(pos.x, labelHalfW + 6),
+      window.innerWidth - labelHalfW - 6
+    );
+    label.style.transform = "translate(" + labelX + "px," + (pos.y - halfHeight - 8) +
       "px) translate(-50%,-100%)";
 
     if (t < 1) {

@@ -29,6 +29,14 @@
   --shadow-rgb: 150, 96, 52;
 
   --radius: 16px;
+
+  /* 七彩跑馬燈漸層：首頁標題、「寒修行原點」、小飛機上的字共用同一條 */
+  --rainbow: linear-gradient(
+    90deg,
+    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
+    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
+    #e8503a
+  );
 }
 
 * { box-sizing: border-box; }
@@ -206,12 +214,7 @@ body {
    （只放一輪的話推到底會從紫直接跳回紅，看得出來一頓。）
    紅橙黃綠青藍紫各自壓暗一點，才不會在米色紙底上刺眼。 */
 .grad-text {
-  background: linear-gradient(
-    90deg,
-    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
-    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
-    #e8503a
-  );
+  background: var(--rainbow);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1557,7 +1560,7 @@ body {
   z-index: 1;
   height: 100%;
   max-width: 100%;
-  aspect-ratio: 1199 / 1312; /* 新版御守圖的實際尺寸 */
+  aspect-ratio: 640 / 700; /* 御守 WebP 圖的實際尺寸 */
 }
 /* 圖檔上緣就是繩結，鐘擺式搖晃以此為軸心 */
 .omamori-img {
@@ -2074,12 +2077,13 @@ body {
   z-index: 70;
   pointer-events: none;
   white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: clamp(22px, 7vw, 34px);
+  font-weight: 800;
   line-height: 1.4;
   letter-spacing: 2px;
-  color: var(--gold);
-  text-shadow: 0 1px 3px #fffaf0, 0 0 5px #fffaf0, 0 0 8px #fffaf0;
+  /* 彩虹字是「背景被字切出來」的，白光暈若用 text-shadow 會蓋在漸層上面把字洗掉，
+     改用 drop-shadow：濾鏡吃的是畫完的結果，光暈才會乖乖待在字的外緣。 */
+  filter: drop-shadow(0 1px 2px #fffaf0) drop-shadow(0 0 4px #fffaf0) drop-shadow(0 0 7px #fffaf0);
   will-change: transform, opacity;
 }
 .plane-land-ring {
@@ -2247,5 +2251,21 @@ body {
 .press-save-x:hover {
   background: #b8453c;
   color: #fff;
+}
+
+/* ---------- 彩虹字：和首頁標題同一條跑馬燈漸層 ----------
+   放在檔案最後，才蓋得過 .tile .tile-name 自己的 color。 */
+.tile.type-start .tile-name,
+.plane-flight-label {
+  background: var(--rainbow);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.type-start .tile-name,
+  .plane-flight-label { animation: none; background-position: 50% center; }
 }
 

@@ -1493,36 +1493,48 @@ const OMAMORI_WORDS = [
 // 每張御守圖上都已經印好其中一句法語，這裡記著「哪張圖配哪句話」（對照 OMAMORI_WORDS 的索引），
 // 存檔案名、下載明信片時都照這份對照表走，圖和字永遠一致。
 const OMAMORI_FILES = [
-  ["44884AD1-F26B-47BB-B19C-CB5832B3BE04.png", 0],
-  ["E9A65113-3B8C-418D-9D75-CEC95AE80B53.png", 0],
-  ["91A0044D-6A21-46BE-B200-2ABF3601197D.png", 1],
-  ["C0F00D28-13E0-4749-B3AD-353CC4A464FA.png", 1],
-  ["2B3F45F5-C805-46E4-96C1-1EB90865DD17.png", 2],
-  ["F742BC86-624F-4421-AC89-5F5D2A33EB2C.png", 2],
-  ["0BFF62B2-F26D-4515-BEE7-F827F44A291F.png", 3],
-  ["0559612C-B62B-4557-A47E-F804E1382B8D.png", 4],
-  ["873027D8-2F2E-4490-B819-360732C6E08B.png", 4],
-  ["A8505736-5080-4749-986C-8989D4141CF7.png", 5],
-  ["7210F157-CB7E-4AD2-92E8-360E1860DAF5.png", 6],
-  ["69CECE95-61F9-46DC-87B8-D2DDB8D0A6C1.png", 6],
-  ["D66FFC78-0558-4400-893A-CFA387C54E73.png", 6],
-  ["620C8471-42EA-471D-A252-32547D665CD6.png", 7],
-  ["C18B1673-29BF-4006-9895-C839ACCB9171.png", 7],
-  ["0864D3C0-1E5E-4DAC-8B07-5C48679E2B09.png", 8],
-  ["E99A9EE6-A6B1-4B7C-A352-7479DC26AB88.png", 8],
-  ["35FCCFA6-8E1B-41E5-AB5E-404B809022F0.png", 9],
-  ["D98B82BF-3B0B-4FCC-955A-D2DBFFABE969.png", 9],
-  ["080024A9-D3A1-47D7-80C7-E3D889E1D733.png", 10],
+  ["44884AD1-F26B-47BB-B19C-CB5832B3BE04.webp", 0],
+  ["E9A65113-3B8C-418D-9D75-CEC95AE80B53.webp", 0],
+  ["91A0044D-6A21-46BE-B200-2ABF3601197D.webp", 1],
+  ["C0F00D28-13E0-4749-B3AD-353CC4A464FA.webp", 1],
+  ["2B3F45F5-C805-46E4-96C1-1EB90865DD17.webp", 2],
+  ["F742BC86-624F-4421-AC89-5F5D2A33EB2C.webp", 2],
+  ["0BFF62B2-F26D-4515-BEE7-F827F44A291F.webp", 3],
+  ["0559612C-B62B-4557-A47E-F804E1382B8D.webp", 4],
+  ["873027D8-2F2E-4490-B819-360732C6E08B.webp", 4],
+  ["A8505736-5080-4749-986C-8989D4141CF7.webp", 5],
+  ["7210F157-CB7E-4AD2-92E8-360E1860DAF5.webp", 6],
+  ["69CECE95-61F9-46DC-87B8-D2DDB8D0A6C1.webp", 6],
+  ["D66FFC78-0558-4400-893A-CFA387C54E73.webp", 6],
+  ["620C8471-42EA-471D-A252-32547D665CD6.webp", 7],
+  ["C18B1673-29BF-4006-9895-C839ACCB9171.webp", 7],
+  ["0864D3C0-1E5E-4DAC-8B07-5C48679E2B09.webp", 8],
+  ["E99A9EE6-A6B1-4B7C-A352-7479DC26AB88.webp", 8],
+  ["35FCCFA6-8E1B-41E5-AB5E-404B809022F0.webp", 9],
+  ["D98B82BF-3B0B-4FCC-955A-D2DBFFABE969.webp", 9],
+  ["080024A9-D3A1-47D7-80C7-E3D889E1D733.webp", 10],
 ];
 
 const OMAMORI_ENTRIES = OMAMORI_FILES.map(([file, wordIndex]) => ({
-  src: encodeURI(OMAMORI_DIR + "/" + file) + "?v=1",
+  src: encodeURI(OMAMORI_DIR + "/" + file) + "?v=2",
   word: OMAMORI_WORDS[wordIndex],
 }));
 
-// 亂數抽一張（跟洗牌一樣，不特別避免連續抽到同一張）
+// 亂數抽一張（跟洗牌一樣，不特別避免連續抽到同一張）。
+// 每次抽完就先把「下一張」抽好並偷偷下載回來，所以玩家按下去的時候
+// 圖通常已經在瀏覽器快取裡，轉圈幾乎看不到。先抽再等待，機率和原本一樣。
+let omamoriNext = null;
+
+function prewarmOmamori() {
+  omamoriNext = shuffle(OMAMORI_ENTRIES)[0] ?? null;
+  if (omamoriNext) loadOmamoriImage(omamoriNext.src); // 只為了進快取，結果不用管
+}
+
 function drawOmamori() {
-  return shuffle(OMAMORI_ENTRIES)[0] ?? null;
+  const entry = omamoriNext || shuffle(OMAMORI_ENTRIES)[0] || null;
+  omamoriNext = null;
+  prewarmOmamori();
+  return entry;
 }
 
 // 存到手機／電腦裡時的檔名：用整組御守裡的編號，一看就知道是第幾張
@@ -2868,6 +2880,13 @@ function init() {
     fitBoard();
     moveTokenTo(position, false);
   });
+  // 頁面閒下來之後先把第一張御守抓回來，玩家抽到時就不必等下載
+  const warmFirstOmamori = () => {
+    if (window.requestIdleCallback) requestIdleCallback(prewarmOmamori, { timeout: 4000 });
+    else setTimeout(prewarmOmamori, 1500);
+  };
+  if (document.readyState === "complete") warmFirstOmamori();
+  else window.addEventListener("load", warmFirstOmamori, { once: true });
   // 字型載入完文字寬度會變，要重新量一次
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {

@@ -42,6 +42,14 @@
   --shadow-rgb: 150, 96, 52;
 
   --radius: 16px;
+
+  /* 七彩跑馬燈漸層：首頁標題、「寒修行原點」、小飛機上的字共用同一條 */
+  --rainbow: linear-gradient(
+    90deg,
+    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
+    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
+    #e8503a
+  );
 }
 
 * { box-sizing: border-box; }
@@ -219,12 +227,7 @@ body {
    （只放一輪的話推到底會從紫直接跳回紅，看得出來一頓。）
    紅橙黃綠青藍紫各自壓暗一點，才不會在米色紙底上刺眼。 */
 .grad-text {
-  background: linear-gradient(
-    90deg,
-    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
-    #e8503a, #f0892f, #f2c231, #5bb563, #37a6c4, #4a63d0, #9a5bc4,
-    #e8503a
-  );
+  background: var(--rainbow);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -1562,7 +1565,7 @@ body {
   z-index: 1;
   height: 100%;
   max-width: 100%;
-  aspect-ratio: 1199 / 1312; /* 新版御守圖的實際尺寸 */
+  aspect-ratio: 640 / 700; /* 御守 WebP 圖的實際尺寸 */
 }
 /* 圖檔上緣就是繩結，鐘擺式搖晃以此為軸心 */
 .omamori-img {
@@ -2079,12 +2082,13 @@ body {
   z-index: 70;
   pointer-events: none;
   white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: clamp(22px, 7vw, 34px);
+  font-weight: 800;
   line-height: 1.4;
   letter-spacing: 2px;
-  color: var(--gold);
-  text-shadow: 0 1px 3px #fffaf0, 0 0 5px #fffaf0, 0 0 8px #fffaf0;
+  /* 彩虹字是「背景被字切出來」的，白光暈若用 text-shadow 會蓋在漸層上面把字洗掉，
+     改用 drop-shadow：濾鏡吃的是畫完的結果，光暈才會乖乖待在字的外緣。 */
+  filter: drop-shadow(0 1px 2px #fffaf0) drop-shadow(0 0 4px #fffaf0) drop-shadow(0 0 7px #fffaf0);
   will-change: transform, opacity;
 }
 .plane-land-ring {
@@ -2252,6 +2256,22 @@ body {
 .press-save-x:hover {
   background: #b8453c;
   color: #fff;
+}
+
+/* ---------- 彩虹字：和首頁標題同一條跑馬燈漸層 ----------
+   放在檔案最後，才蓋得過 .tile .tile-name 自己的 color。 */
+.tile.type-start .tile-name,
+.plane-flight-label {
+  background: var(--rainbow);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.type-start .tile-name,
+  .plane-flight-label { animation: none; background-position: 50% center; }
 }
 
 </style>
@@ -3913,6 +3933,8 @@ function flyPlaneTo(from, to, opts = {}) {
   label.textContent = "回歸親苑-親苑號";
   label.setAttribute("aria-hidden", "true");
   document.body.appendChild(label);
+  // 字放大之後比飛機寬不少，飛到畫面邊緣時整串會被切掉，所以水平位置夾在畫面內。
+  const labelHalfW = label.offsetWidth / 2;
   const stopSound = playSound ? playSound(duration) : null;
 
   let raf = 0;
@@ -3944,7 +3966,11 @@ function flyPlaneTo(from, to, opts = {}) {
     const halfHeight = (Math.abs(Math.sin(radians)) * size +
       Math.abs(Math.cos(radians)) * size * PLANE_RATIO) / 2;
     label.style.opacity = String(opacity);
-    label.style.transform = "translate(" + pos.x + "px," + (pos.y - halfHeight - 8) +
+    const labelX = Math.min(
+      Math.max(pos.x, labelHalfW + 6),
+      window.innerWidth - labelHalfW - 6
+    );
+    label.style.transform = "translate(" + labelX + "px," + (pos.y - halfHeight - 8) +
       "px) translate(-50%,-100%)";
 
     if (t < 1) {
@@ -5456,36 +5482,48 @@ const OMAMORI_WORDS = [
 // 每張御守圖上都已經印好其中一句法語，這裡記著「哪張圖配哪句話」（對照 OMAMORI_WORDS 的索引），
 // 存檔案名、下載明信片時都照這份對照表走，圖和字永遠一致。
 const OMAMORI_FILES = [
-  ["44884AD1-F26B-47BB-B19C-CB5832B3BE04.png", 0],
-  ["E9A65113-3B8C-418D-9D75-CEC95AE80B53.png", 0],
-  ["91A0044D-6A21-46BE-B200-2ABF3601197D.png", 1],
-  ["C0F00D28-13E0-4749-B3AD-353CC4A464FA.png", 1],
-  ["2B3F45F5-C805-46E4-96C1-1EB90865DD17.png", 2],
-  ["F742BC86-624F-4421-AC89-5F5D2A33EB2C.png", 2],
-  ["0BFF62B2-F26D-4515-BEE7-F827F44A291F.png", 3],
-  ["0559612C-B62B-4557-A47E-F804E1382B8D.png", 4],
-  ["873027D8-2F2E-4490-B819-360732C6E08B.png", 4],
-  ["A8505736-5080-4749-986C-8989D4141CF7.png", 5],
-  ["7210F157-CB7E-4AD2-92E8-360E1860DAF5.png", 6],
-  ["69CECE95-61F9-46DC-87B8-D2DDB8D0A6C1.png", 6],
-  ["D66FFC78-0558-4400-893A-CFA387C54E73.png", 6],
-  ["620C8471-42EA-471D-A252-32547D665CD6.png", 7],
-  ["C18B1673-29BF-4006-9895-C839ACCB9171.png", 7],
-  ["0864D3C0-1E5E-4DAC-8B07-5C48679E2B09.png", 8],
-  ["E99A9EE6-A6B1-4B7C-A352-7479DC26AB88.png", 8],
-  ["35FCCFA6-8E1B-41E5-AB5E-404B809022F0.png", 9],
-  ["D98B82BF-3B0B-4FCC-955A-D2DBFFABE969.png", 9],
-  ["080024A9-D3A1-47D7-80C7-E3D889E1D733.png", 10],
+  ["44884AD1-F26B-47BB-B19C-CB5832B3BE04.webp", 0],
+  ["E9A65113-3B8C-418D-9D75-CEC95AE80B53.webp", 0],
+  ["91A0044D-6A21-46BE-B200-2ABF3601197D.webp", 1],
+  ["C0F00D28-13E0-4749-B3AD-353CC4A464FA.webp", 1],
+  ["2B3F45F5-C805-46E4-96C1-1EB90865DD17.webp", 2],
+  ["F742BC86-624F-4421-AC89-5F5D2A33EB2C.webp", 2],
+  ["0BFF62B2-F26D-4515-BEE7-F827F44A291F.webp", 3],
+  ["0559612C-B62B-4557-A47E-F804E1382B8D.webp", 4],
+  ["873027D8-2F2E-4490-B819-360732C6E08B.webp", 4],
+  ["A8505736-5080-4749-986C-8989D4141CF7.webp", 5],
+  ["7210F157-CB7E-4AD2-92E8-360E1860DAF5.webp", 6],
+  ["69CECE95-61F9-46DC-87B8-D2DDB8D0A6C1.webp", 6],
+  ["D66FFC78-0558-4400-893A-CFA387C54E73.webp", 6],
+  ["620C8471-42EA-471D-A252-32547D665CD6.webp", 7],
+  ["C18B1673-29BF-4006-9895-C839ACCB9171.webp", 7],
+  ["0864D3C0-1E5E-4DAC-8B07-5C48679E2B09.webp", 8],
+  ["E99A9EE6-A6B1-4B7C-A352-7479DC26AB88.webp", 8],
+  ["35FCCFA6-8E1B-41E5-AB5E-404B809022F0.webp", 9],
+  ["D98B82BF-3B0B-4FCC-955A-D2DBFFABE969.webp", 9],
+  ["080024A9-D3A1-47D7-80C7-E3D889E1D733.webp", 10],
 ];
 
 const OMAMORI_ENTRIES = OMAMORI_FILES.map(([file, wordIndex]) => ({
-  src: encodeURI(OMAMORI_DIR + "/" + file) + "?v=1",
+  src: encodeURI(OMAMORI_DIR + "/" + file) + "?v=2",
   word: OMAMORI_WORDS[wordIndex],
 }));
 
-// 亂數抽一張（跟洗牌一樣，不特別避免連續抽到同一張）
+// 亂數抽一張（跟洗牌一樣，不特別避免連續抽到同一張）。
+// 每次抽完就先把「下一張」抽好並偷偷下載回來，所以玩家按下去的時候
+// 圖通常已經在瀏覽器快取裡，轉圈幾乎看不到。先抽再等待，機率和原本一樣。
+let omamoriNext = null;
+
+function prewarmOmamori() {
+  omamoriNext = shuffle(OMAMORI_ENTRIES)[0] ?? null;
+  if (omamoriNext) loadOmamoriImage(omamoriNext.src); // 只為了進快取，結果不用管
+}
+
 function drawOmamori() {
-  return shuffle(OMAMORI_ENTRIES)[0] ?? null;
+  const entry = omamoriNext || shuffle(OMAMORI_ENTRIES)[0] || null;
+  omamoriNext = null;
+  prewarmOmamori();
+  return entry;
 }
 
 // 存到手機／電腦裡時的檔名：用整組御守裡的編號，一看就知道是第幾張
@@ -6831,6 +6869,13 @@ function init() {
     fitBoard();
     moveTokenTo(position, false);
   });
+  // 頁面閒下來之後先把第一張御守抓回來，玩家抽到時就不必等下載
+  const warmFirstOmamori = () => {
+    if (window.requestIdleCallback) requestIdleCallback(prewarmOmamori, { timeout: 4000 });
+    else setTimeout(prewarmOmamori, 1500);
+  };
+  if (document.readyState === "complete") warmFirstOmamori();
+  else window.addEventListener("load", warmFirstOmamori, { once: true });
   // 字型載入完文字寬度會變，要重新量一次
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
