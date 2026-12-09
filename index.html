@@ -11,7 +11,7 @@
 <meta name="description" content="&#8203;">
 <meta name="theme-color" content="#fff3e4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e2791f'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%23fff3e4'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%23d1544a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=128">
+<link rel="stylesheet" href="style.css?v=130">
 </head>
 <body>
 
@@ -61,9 +61,6 @@
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalName" tabindex="-1">
     <button class="modal-x" id="modalX" aria-label="關閉">×</button>
-    <!-- 兩個 .modal-col：直式螢幕不起作用（display: contents，照原本由上往下排）；
-         手機橫放這種矮又寬的螢幕，才分成左（地點、精舍小卡）右（邀朋友、今日實踐）兩欄 -->
-    <div class="modal-col">
     <div class="modal-place">
       <svg class="modal-plane" viewBox="0 0 72 40" aria-hidden="true">
         <g class="plane-trail" stroke="#e9a35c" stroke-width="2.4" stroke-linecap="round" fill="none">
@@ -122,23 +119,13 @@
     </div>
     <!-- 英文名稱：放在飛機／地球那一排底下、整個寬度都能用，不會被擠到在「Shinnyo-」斷行 -->
     <p class="modal-place-en" id="modalPlaceEn"></p>
-    <!-- 精舍小卡：隨機抽一句機會／命運法語（資料在 temples.js；沒配到地點的格子整塊隱藏） -->
-    <figure class="modal-temple" id="modalTemple" hidden>
-      <div class="modal-temple-card">
-        <p class="modal-temple-wt" id="modalTempleWt"></p>
-        <p class="modal-temple-src" id="modalTempleSrc"></p>
-      </div>
-    </figure>
     <!-- 邀朋友：走到有地點的格子時，順勢邀人一起參加寒修行 -->
-    </div>
-    <div class="modal-col">
     <button class="modal-invite-cta" id="modalInviteCta" type="button" hidden>💌 邀朋友一起出發</button>
     <div class="modal-icon" id="modalIcon">✨</div>
     <h2 class="modal-name" id="modalName">格子名稱</h2>
     <div class="modal-num" id="modalNum"></div>
     <p class="modal-quote" id="modalQuote">這裡會顯示一句話。</p>
     <button class="modal-close" id="modalClose">繼續前進</button>
-    </div>
   </div>
 </div>
 
@@ -244,6 +231,6 @@
 <script src="temples.js?v=4"></script>
 <script src="invite-return-anim.js?v=8"></script>
 <script src="plane-flight.js?v=10"></script>
-<script src="script.js?v=137"></script>
+<script src="script.js?v=139"></script>
 </body>
 </html>

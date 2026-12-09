@@ -775,14 +775,14 @@ body {
 }
 /* 地名的每一段（script.js 的 setPlaceName 切好的）：段內一律不換行，
    斷行只能發生在段與段之間的 <wbr>。Safari 在塞不下時會無視 keep-all 硬斷，
-   用 nowrap 擋住；塞不下就撐出捲動寬度，fitModalText() 量得到才會縮小。 */
+   用 nowrap 擋住。 */
 .modal-place-name .pl-seg { white-space: nowrap; }
 /* 英文名稱：名稱那一排底下獨立一行，整個寬度都能用（資料在 temples.js 的 en 欄位）。
    字級固定是地名的 0.46 倍，跟著地名一起縮放；右邊內距跟 .modal-place 一樣，兩行的中心才對齊。 */
 .modal-place-en {
   margin: -0.2em 0 0.6em;
   padding-right: 36px;
-  font-size: calc(clamp(23px, 5.8vw, 35px) * var(--place-scale, 1) * 0.46 * var(--fit-place, var(--fit, 1)));
+  font-size: calc(clamp(26px, 7vw, 40px) * 0.46);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.5px;
@@ -884,55 +884,12 @@ body {
   .modal-overlay.show .modal-globe { animation: none; }
 }
 
-/* 精舍小卡：隨機抽一句機會／命運法語＋國家洲別（不再放照片） */
-.modal-temple {
-  /* 底下緊接著「邀朋友」那顆按鈕，間距留太多會在小卡和按鈕之間空出一條帶子，
-     所以這裡收到只剩分隔用的最小間距；按鈕自己的 margin-top 設 0，
-     相鄰 margin 會合併成兩者的最大值，只改一邊是推不上去的。 */
-  margin: 0 0 calc(8px * var(--fit, 1));
-  text-align: left;
-}
-.modal-temple[hidden] { display: none; }
-/* 小卡裡的字級、上下內距都乘上 --fit（見 fitModalText()），放大時比例不變。
-   左右內距不跟著放大：法語那段量「一句塞不塞得進一行」時，可用寬度要固定。 */
-.modal-temple-card {
-  margin: 0 auto;
-  padding: calc(clamp(12px, 3vw, 18px) * var(--fit, 1)) clamp(14px, 3.6vw, 20px);
-  border-radius: 18px;
-  background: rgba(var(--accent-3-rgb), 0.16);
-  box-shadow: 0 10px 24px rgba(var(--shadow-rgb), 0.22);
-  border: 3px solid #fffaf2;
-  text-align: center;
-}
-/* 只在標點、空白處換行（不會斷成「想做得更／好」）；字級上限見 fitModalText() 的 --fit-wt */
-.modal-temple-wt {
-  margin: 0;
-  font-size: calc(clamp(17px, 4.6vw, 22px) * var(--fit-wt, var(--fit, 1)));
-  font-weight: 700;
-  line-height: 1.55;
-  color: var(--text);
-  text-wrap: balance;
-  word-break: keep-all;
-}
-/* 出處獨立一行，寫法跟御守視窗的署名一樣 */
-.modal-temple-src {
-  margin: 0.3em 0 0;
-  font-size: calc(clamp(13px, 3.4vw, 16px) * var(--fit, 1));
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--gold);
-}
-.modal-temple-src:empty { display: none; }
-.modal-temple-src::before { content: "\2014\2009"; opacity: 0.55; }
-.modal-temple-src::after { content: "\2009\2014"; opacity: 0.55; }
-
-
 /* 邀朋友：比「繼續前進」低調的次要按鈕，走到有地點的格子才會出現 */
 .modal-invite-cta {
   display: block;
   width: fit-content;
   max-width: 100%;
-  /* 比法語小卡、今日實踐都小一號（× 0.78），上下留白多一點，
+  /* 比「今日實踐」那句小一號（× 0.78），上下留白多一點，
      整張卡才不會變成一塊塊貼在一起的大字。 */
   margin: 0.7em auto 1.1em;
   padding: 0.45em 1.15em;
@@ -940,7 +897,7 @@ body {
   border-radius: 999px;
   background: rgba(255, 250, 242, 0.7);
   color: var(--gold);
-  font-size: calc(clamp(14px, 3.6vw, 16px) * 0.78 * var(--fit-cta, var(--fit, 1)));
+  font-size: calc(clamp(14px, 3.6vw, 16px) * 0.78);
   font-weight: 700;
   text-align: center;
   line-height: 1.4;
@@ -952,57 +909,7 @@ body {
 .modal-invite-cta:hover { background: #fff; transform: translateY(-1px); }
 .modal-invite-cta[hidden] { display: none; }
 
-/* 有精舍小卡時：視窗跟其他視窗一樣高（見檔案後段「彈出視窗統一尺寸」），框裡全部都是字。
-   fitModalText() 量出 --fit，所有字級乘上它，放大到剛好填滿高度，上下不留一大片空白；
-   地名另外受寬度限制（--fit-place）。間距一律用 em，跟著字一起縮放。 */
 .modal-card::-webkit-scrollbar { display: none; }
-.modal-card.has-temple { --pad-top: clamp(14px, 3vw, 24px); --place-scale: 0.8; }
-.modal-card.has-temple .modal-icon { display: none; }
-.modal-card.has-temple .modal-place {
-  /* --place-scale：地名這一區整體再縮一號，不要壓過底下的法語小卡 */
-  font-size: calc(clamp(23px, 5.8vw, 35px) * var(--place-scale, 1) * var(--fit-place, var(--fit, 1)));
-  margin-bottom: 0.35em;
-}
-/* 今日實踐、按鈕在兩欄時屬於右欄，用 --fit-b；直式沒有 --fit-b，就跟大家一樣用 --fit */
-.modal-card.has-temple .modal-name { margin-bottom: 0.2em; font-size: calc(clamp(22px, 5.6vw, 30px) * var(--fit-b, var(--fit, 1))); }
-.modal-card.has-temple .modal-num { font-size: calc(clamp(18px, 4.4vw, 24px) * var(--fit-b, var(--fit, 1))); }
-.modal-card.has-temple .modal-quote {
-  margin-bottom: 0.75em;
-  font-size: calc(clamp(19px, 5.2vw, 27px) * var(--fit-quote, var(--fit, 1)));
-  line-height: 1.5;
-  word-break: keep-all; /* 「面帶笑容 耐心傾聽」只在空白處換行 */
-}
-.modal-card.has-temple .modal-close { padding: 0.72em 2.1em; font-size: calc(clamp(16px, 3.8vw, 19px) * var(--fit-b, var(--fit, 1))); }
-/* 某一句長到縮到最小都塞不進一行時，fitModalText() 才加這個，讓它改回可以從中間斷 */
-.modal-card.has-temple .fit-loose { word-break: normal; }
-/* 縮到最小都還放不下時，地名也要能從段落中間斷，否則會整段凸出去 */
-.modal-card.has-temple .fit-loose .pl-seg { white-space: normal; word-break: normal; }
-
-/* 矮又寬的螢幕（手機橫放、筆電視窗很扁）：卡片加寬，分成左右兩欄，
-   左邊地點＋精舍小卡＋邀朋友，右邊今日實踐＋按鈕，各自垂直置中。
-   直式螢幕的 .modal-col 是 display: contents，等於不存在，照原本由上往下排。 */
-.modal-col { display: contents; }
-.modal-card.temple-wide.has-temple {
-  width: min(94vw, 860px);
-  max-height: 94vh;
-  max-height: 94dvh;
-  --pad-top: 18px;
-  flex-direction: row;
-  align-items: center;
-  gap: clamp(20px, 3vw, 36px);
-}
-.modal-card.temple-wide.has-temple .modal-col {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  flex: 1 1 0;
-  min-width: 0;
-}
-/* 兩欄時左欄碰不到右上角的關閉鈕，不用再往左讓 */
-.modal-card.temple-wide.has-temple .modal-place,
-.modal-card.temple-wide.has-temple .modal-place-en { padding-right: 0; }
-.modal-card.temple-wide.has-temple .modal-plane,
-.modal-card.temple-wide.has-temple .modal-globe { width: 1.4em; }
 
 .modal-name {
   margin: 0 0 18px;
@@ -1899,7 +1806,8 @@ body {
 /* ========== 彈出視窗統一尺寸（電腦、手機都一樣）==========
    原本四個視窗各有各的寬高（今日實踐 580、邀請函 520、御守 430、地圖 640），
    開起來大小不一。這裡統一成同一個框：同寬、同高、內容垂直置中。
-   裡面的內容會由 fitModalText()（放大文字）／fitInviteCard()（放大圖）去填滿這個框，不會空一片。
+   裡面的內容由 fitInviteCard() 放大邀請卡預覽圖去填滿這個框；今日實踐視窗內容少，
+   另外在下面改回 height: auto，不勉強撐滿。
    放在各自的規則後面，所以會蓋掉上面那些個別設定。 */
 .modal-overlay,
 .invite-overlay,
@@ -1950,8 +1858,7 @@ body {
     max-height: 100%; /* 外框已經讓開按鈕了，這裡直接吃滿剩下的空間 */
   }
   /* 左右內距縮小，裡面的圖才放得更大 */
-  .modal-card { --pad-x: 14px; }
-  .modal-card:not(.has-temple) { height: auto; }
+  .modal-card { --pad-x: 14px; height: auto; }
   .invite-card,
   .omamori-card {
     padding-left: 14px;
@@ -1959,10 +1866,8 @@ body {
   }
 }
 
-/* 機會／命運這種沒有精舍小卡的格子不要撐滿：
-   內容少，硬撐成跟其他視窗一樣高只會上下空一片。
-   has-temple 這個 class 是 showTemple() 在有精舍小卡時才加上去的。 */
-.modal-card:not(.has-temple) {
+/* 「今日實踐」視窗內容少，不要撐滿跟其他視窗一樣高，不然會上下空一片。 */
+.modal-card {
   height: auto;
   align-self: center; /* 解除外框的 stretch，改回垂直置中 */
 }
@@ -1979,7 +1884,6 @@ body {
     padding-left: calc(max(14px, env(safe-area-inset-left)) + 50px);
     padding-right: calc(max(14px, env(safe-area-inset-right)) + 50px);
   }
-  .modal-card.temple-wide.has-temple { width: 100%; max-width: 860px; }
 }
 
 /* ---------- 邀請函：這張卡走過的路線 ----------
