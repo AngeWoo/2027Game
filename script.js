@@ -1107,8 +1107,14 @@ function openModal(tile) {
   if (modalInviteCta) {
     if (tile.place) {
       modalInviteCta.hidden = false;
-      // 💌 後面用不換行空白，換行時信封不會自己落單在第一行
-      modalInviteCta.textContent = `💌 邀朋友從${tile.place.country}一起出發，參加2027年寒修行`;
+      // 固定拆成兩行、各自一個 block：外框寬度就會貼著較長那一行，
+      // 不會因為文字自動換行而把圓角框撐滿整張卡、留一大片空白
+      const l1 = document.createElement("span");
+      const l2 = document.createElement("span");
+      l1.className = l2.className = "cta-line";
+      l1.textContent = `💌 邀朋友從${tile.place.country}一起出發，`;
+      l2.textContent = "參加2027年寒修行";
+      modalInviteCta.replaceChildren(l1, l2);
     } else {
       modalInviteCta.hidden = true;
     }
