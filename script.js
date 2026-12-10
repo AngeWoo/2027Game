@@ -490,17 +490,14 @@ function shuffle(arr) {
 
 // 地點資料庫在 temples.js（TEMPLE_LIST）。沒載入時（舊版頁面）退回下面這份簡易清單。
 // always on the board (日本 總本部 / 應現院, 東京都立川市)
-const TEMPLES_REQUIRED = ["真如苑、真澄寺", "應現院"];
-// 全球真如苑 locations (Global Shinnyo-en map); the remaining regular tiles get a random pick
+const TEMPLES_REQUIRED = ["總本部", "應現院"];
+// 「海外皈依處地點.xls」的其他地點；the remaining regular tiles get a random pick
 const TEMPLES_FALLBACK = [
-  // 亞洲
-  "真如苑台灣", "真如苑韓國", "真如苑香港", "真如苑泰國", "真如苑新加坡", "真如苑斯里蘭卡",
-  // 歐洲
-  "真如苑法國(歐洲本部)", "真如苑義大利", "真如苑德國慕尼黑", "真如苑比利時", "真如苑英國",
-  // 美洲
-  "真如苑夏威夷", "真如苑美國本部", "洛杉磯精舍", "西雅圖精舍", "紐約精舍", "芝加哥精舍", "真如苑巴西",
-  // 大洋洲
-  "真如苑澳洲",
+  "台灣台北", "台灣中壢", "台灣台中", "台灣高雄", "台灣花蓮", "台灣雲林",
+  "重建真澄寺 接心道場", "友心院", "慧燈院",
+  "韓國首爾", "韓國釜山", "香港", "新加坡", "斯里蘭卡", "泰國", "澳洲",
+  "法國", "義大利", "德國慕尼黑", "德國漢堡", "比利時", "英國",
+  "美國舊金山", "美國洛杉磯", "美國西雅圖", "美國紐約", "美國芝加哥", "美國夏威夷", "巴西",
 ];
 
 const MAX_PER_COUNTRY = 2; // 同一國最多幾格（美國、德國地點很多，避免整盤都是同一國）
@@ -562,6 +559,7 @@ function tileNameHtml(name) {
     .replace(/^真如苑(?=[^、，（(])/, "真如苑<wbr>")
     .replace(/(.)(?=[(（])/, "$1<wbr>")
     .replace("、", "、<wbr>")
+    .replace(/\s+/g, "<wbr>") // 「重建真澄寺 接心道場」：空白處換行
     .replace(/(.)(佈教所|精舍|本部)$/, "$1<wbr>$2")
     .split("<wbr>")
     .map(splitLongTileChunk)
@@ -577,6 +575,9 @@ function splitLongTileChunk(chunk) {
   // 結尾是「真如苑」或英文字母（布哇真如苑、真如中心NY）：在它前面切
   const tail = chunk.match(/^(.*[^A-Za-z])(真如苑|[A-Za-z]+)$/);
   if (tail) return splitLongTileChunk(tail[1]) + TN_BRK + tail[2];
+  // 「國家＋城市」（海外皈依處地點表格的寫法）：在國名後面切（美國｜舊金山、德國｜慕尼黑）
+  const cc = chunk.match(/^(台灣|美國|德國|韓國)(.{2,})$/);
+  if (cc) return cc[1] + TN_BRK + cc[2];
   // 其他四個字以上：從中間切，前段多一個字（斯里｜蘭卡、寒修行｜原點、阿姆斯｜特丹）
   const cut = Math.ceil(chars.length / 2);
   return chars.slice(0, cut).join("") + TN_BRK + chars.slice(cut).join("");
@@ -1030,10 +1031,12 @@ const mapCard = document.getElementById("mapCard");
 const mapTitle = document.getElementById("mapTitle");
 const mapFrame = document.getElementById("mapFrame");
 const mapX = document.getElementById("mapX");
+const mapOpen = document.getElementById("mapOpen");
 
 function placeMapQuery(place) {
-  // mapq 是官網查到的實際地址（見 temples.js），有就直接用，Google 地圖才會釘在正確位置。
-  // 沒有 mapq 的話才退回「名稱＋國家」去搜，但那常常只會停在國家中心。
+  // mapll 是「海外皈依處地點」表格裡 Google 地圖連結的座標（見 temples.js），最準，優先用。
+  // 其次是 mapq（官網查到的實際地址）；都沒有才退回「名稱＋國家」去搜，但那常常只會停在國家中心。
+  if (place.mapll) return place.mapll;
   if (place.mapq) return place.mapq;
   return [place.name, place.country].filter(Boolean).join(" ");
 }
@@ -1042,6 +1045,10 @@ function openPlaceMap(place) {
   if (!mapOverlay || !place) return;
   mapTitle.textContent = place.name;
   mapFrame.src = `https://www.google.com/maps?q=${encodeURIComponent(placeMapQuery(place))}&output=embed`;
+  // 「在 Google 地圖開啟」：有表格提供的連結就用那個，沒有就用同一個查詢字串
+  if (mapOpen) {
+    mapOpen.href = place.maplink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placeMapQuery(place))}`;
+  }
   mapOverlay.classList.add("show");
   dialogOpened(mapCard, mapX);
   SFX.click();

@@ -1134,6 +1134,18 @@ body {
   border: 0;
 }
 
+.map-open {
+  flex: none;
+  align-self: center;
+  margin-top: clamp(8px, 2vw, 12px);
+  font-size: clamp(13px, 3.2vw, 15px);
+  font-weight: 700;
+  color: var(--gold);
+  text-decoration: none;
+}
+.map-open:hover,
+.map-open:focus-visible { text-decoration: underline; }
+
 /* ---------- 寒修行與教義檢定小視窗 ---------- */
 .quiz-overlay {
   position: fixed;
