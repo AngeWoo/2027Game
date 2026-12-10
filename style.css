@@ -362,6 +362,20 @@ body {
   word-break: keep-all; /* only break at the <wbr> hints (after 真如苑, before (, after 、) */
 }
 
+/* 地點格的英文名稱：在中文名稱下方，藍色粗體、字級約中文的六成，跟著 --name-size 一起縮放 */
+.tile .tile-en {
+  font-size: calc(var(--name-size, clamp(8.5px, 1.8cqw, 16px)) * 0.6);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #1f4e9c;
+  max-width: 100%;
+  padding: 0 2px;
+  cursor: pointer;
+  overflow-wrap: normal;
+  word-break: normal;
+  text-wrap: balance;
+}
+
 /* 機會 / 命運：大字 */
 .board { container-type: inline-size; }
 .tile.type-chance .tile-name,

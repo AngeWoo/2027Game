@@ -599,6 +599,10 @@ function buildBoard() {
       <div class="tile-icon">${tile.icon}</div>
       <div class="tile-name">${tileNameHtml(tile.name)}</div>
     `;
+    // 地點格：中文名稱下面再放一行英文（temples.js 的 en，即 Excel「地點」欄的英文）
+    if (tile.place && tile.place.en) {
+      el.appendChild(Object.assign(document.createElement("div"), { className: "tile-en", textContent: tile.place.en.replace(/-/g, "‑") /* 不換行連字號：Shinnyo-en 不會被斷成兩行 */ }));
+    }
     boardEl.insertBefore(el, centerPanel);
     tileEls.push(el);
     if (tile.place) wireTileMapIcon(el, tile);
@@ -647,19 +651,21 @@ const NAME_MAX = 26;
 function fitTileNames() {
   const items = tileEls
     .filter((_, i) => TILES[i].type === "regular" || TILES[i].type === "start")
-    .map((tile) => ({ tile, name: tile.querySelector(".tile-name"), icon: tile.querySelector(".tile-icon") }))
+    .map((tile) => ({ tile, name: tile.querySelector(".tile-name"), icon: tile.querySelector(".tile-icon"), en: tile.querySelector(".tile-en") }))
     .filter(({ name }) => name.offsetParent !== null && getComputedStyle(name).display !== "none");
   boardEl.style.removeProperty("--name-size");
   if (!items.length) return;
 
   const fits = (size) => {
     boardEl.style.setProperty("--name-size", `${size}px`);
-    return items.every(({ tile, name, icon }) => {
+    return items.every(({ tile, name, icon, en }) => {
       const iconH = icon && getComputedStyle(icon).display !== "none" ? icon.offsetHeight + 4 : 0;
+      const enH = en ? en.offsetHeight + 2 : 0;
       return (
         name.scrollWidth <= name.clientWidth + 0.5 &&
         name.offsetHeight <= size * 1.2 * 3 + 1 &&
-        iconH + name.offsetHeight <= tile.clientHeight - 6
+        (!en || en.scrollWidth <= en.clientWidth + 0.5) && // 英文單字不能被切斷
+        iconH + name.offsetHeight + enH <= tile.clientHeight - 6
       );
     });
   };
@@ -1080,6 +1086,8 @@ function wireTileMapIcon(el, tile) {
     openPlaceMap(tile.place);
   };
   label.addEventListener("click", open);
+  const enLabel = el.querySelector(".tile-en");
+  if (enLabel) enLabel.addEventListener("click", open); // 英文那行也可以點
   label.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
