@@ -1520,14 +1520,80 @@ function canShareImageFile(file) {
   }
 }
 
+// 電腦版：系統分享面板送不進 LINE（見 line-share-platform-behavior），
+// 改成把圖片放進剪貼簿，再提示使用者打開 LINE 貼上。
+// 瀏覽器剪貼簿只收 PNG，GIF 邀請函會轉成第一格的靜態圖。
+function canCopyImageToClipboard() {
+  try {
+    return !isHandheld() && window.isSecureContext && !!navigator.clipboard &&
+      typeof navigator.clipboard.write === "function" && typeof window.ClipboardItem === "function" &&
+      (typeof ClipboardItem.supports !== "function" || ClipboardItem.supports("image/png"));
+  } catch {
+    return false;
+  }
+}
+
+function canSendImageToLine(file) {
+  return canShareImageFile(file) || (!!file && file.size > 0 && canCopyImageToClipboard());
+}
+
+async function imageFileToPngBlob(file) {
+  if (file.type === "image/png") return file;
+  const bitmap = await createImageBitmap(file); // GIF 只會取到第一格
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  canvas.getContext("2d").drawImage(bitmap, 0, 0);
+  bitmap.close && bitmap.close();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png"));
+}
+
+// 複製成功後的浮動提示（橫式一行，蓋在所有視窗上面，幾秒後自己收起來）
+const lineCopyPop = document.getElementById("lineCopyPop");
+const lineCopyPopText = document.getElementById("lineCopyPopText");
+function showLineCopyPop(extra = "") {
+  if (!lineCopyPop) return;
+  lineCopyPopText.textContent = "圖片已複製到剪貼簿，開啟 LINE 對話按 Ctrl+V 貼上即可傳送" + extra;
+  lineCopyPop.hidden = false;
+  requestAnimationFrame(() => lineCopyPop.classList.add("show"));
+  clearTimeout(showLineCopyPop._t);
+  showLineCopyPop._t = setTimeout(hideLineCopyPop, 7000);
+}
+function hideLineCopyPop() {
+  if (!lineCopyPop) return;
+  clearTimeout(showLineCopyPop._t);
+  lineCopyPop.classList.remove("show");
+  setTimeout(() => { if (!lineCopyPop.classList.contains("show")) lineCopyPop.hidden = true; }, 250);
+}
+if (lineCopyPop) document.getElementById("lineCopyPopClose").addEventListener("click", hideLineCopyPop);
+
+// 必須在點擊當下呼叫 clipboard.write；PNG 放在 Promise 裡交給 ClipboardItem，
+// 這樣畫圖／轉檔花時間也不會失去「使用者剛點過」的授權。
+async function copyImageForLine(pngBlobOrPromise, button, extra = "") {
+  button.disabled = true;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": Promise.resolve(pngBlobOrPromise) })]);
+    showLineCopyPop(extra);
+  } catch (err) {
+    console.warn("copyImageForLine", err);
+    showToast("複製失敗，請改用下載");
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function syncImageShareButton(button, file) {
-  button.hidden = !canShareImageFile(file);
+  button.hidden = !canSendImageToLine(file);
   syncLineBrowserHints();
 }
 
 // 必須在使用者點擊當下，直接把已備妥的 File 交給系統。
 // Web Share 無法偵測 LINE 是否安裝或指定接收 App，因此由使用者在選單中選 LINE。
 async function sharePreparedImageFile(file, button, report = showToast) {
+  if (!canShareImageFile(file) && file && canCopyImageToClipboard()) {
+    return copyImageForLine(imageFileToPngBlob(file), button);
+  }
   if (!canShareImageFile(file)) {
     syncImageShareButton(button, null);
     return;
@@ -2110,8 +2176,14 @@ function syncInviteShareButton() {
       inviteShareProbe = new File([bytes], "invite.gif", { type: "image/gif" });
     }
     const ready = !!inviteFile && !inviteDirty;
-    inviteLine.hidden = !canShareImageFile(ready ? inviteFile : inviteShareProbe);
-    inviteLine.disabled = !ready;
+    if (!isHandheld() && canCopyImageToClipboard()) {
+      // 電腦：當場用目前的文字畫 PNG，不用等 GIF 做好，按鈕一直可以按
+      inviteLine.hidden = false;
+      inviteLine.disabled = false;
+    } else {
+      inviteLine.hidden = !canShareImageFile(ready ? inviteFile : inviteShareProbe);
+      inviteLine.disabled = !ready;
+    }
   } catch {
     inviteLine.hidden = true;
   }
@@ -2149,6 +2221,23 @@ function startInviteBuild() {
     if (inviteBuilding === pending) inviteBuilding = null; // 別把後來那份蓋掉
   });
   return pending;
+}
+
+// 電腦版複製到剪貼簿用：拿輸入框「現在」的文字畫一張高解析 PNG（停在最後一幀）。
+// 不經過 GIF，所以剛打完字馬上按也會是新的內容。
+async function renderInvitePngBlob() {
+  const assets = await getInviteAssets();
+  const opts = {
+    ...assets,
+    personalNote: inviteNote.value.trim(),
+    personalName: inviteName.value.trim(),
+    pixelScale: 2,
+  };
+  const canvas = invitePhotos
+    ? renderReturnFrame(opts, invitePhotos, 1)
+    : renderInviteCardDraft({ ...opts, placeImage: invitePlaceImage, flap: 0 });
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("toBlob failed"))), "image/png"));
 }
 
 // silent = 閒置時偷偷先做，不動按鈕上的字（不然使用者什麼都沒按就看到「製作動畫中…」）
@@ -2261,6 +2350,10 @@ if (modalInviteCta) {
 
 if (inviteBtn) {
   inviteLine.addEventListener("click", () => {
+    if (!isHandheld() && canCopyImageToClipboard()) {
+      copyImageForLine(renderInvitePngBlob(), inviteLine, "（要動態 GIF 請按下載）");
+      return;
+    }
     sharePreparedImageFile(inviteDirty ? null : inviteFile, inviteLine);
   });
   inviteBtn.addEventListener("click", () => openInvite());

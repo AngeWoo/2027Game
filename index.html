@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#fff3e4">
 <script src="line-redirect.js?v=1"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e2791f'/%3E%3Ccircle cx='50' cy='50' r='30' fill='%23fff3e4'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%23d1544a'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=137">
+<link rel="stylesheet" href="style.css?v=140">
 </head>
 <body>
 
@@ -58,6 +58,12 @@
 </main>
 
 <div class="toast" id="toast"></div>
+<!-- 電腦版「LINE 傳送」：圖片已放進剪貼簿的浮動提示（橫式一行） -->
+<div class="line-copy-pop" id="lineCopyPop" role="status" aria-live="polite" hidden>
+  <span class="line-copy-pop-icon" aria-hidden="true">✅</span>
+  <span class="line-copy-pop-text" id="lineCopyPopText"></span>
+  <button class="line-copy-pop-close" id="lineCopyPopClose" type="button" aria-label="關閉提示">✕</button>
+</div>
 
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalName" tabindex="-1">
@@ -233,6 +239,6 @@
 <script src="temples.js?v=7"></script>
 <script src="invite-return-anim.js?v=8"></script>
 <script src="plane-flight.js?v=10"></script>
-<script src="script.js?v=143"></script>
+<script src="script.js?v=146"></script>
 </body>
 </html>

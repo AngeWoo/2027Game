@@ -1802,7 +1802,7 @@ body {
   display: flex;
   justify-content: center;
   gap: 10px;
-  flex-wrap: nowrap; /* 手機上也維持左右並排，不要擠成上下兩排把卡片拉長 */
+  flex-wrap: wrap; /* 兩顆按鈕的 flex-basis 是 0，仍會左右並排；只有提示文字會換到下一行 */
 }
 .invite-actions > * {
   flex: 1 1 0;
@@ -1811,6 +1811,8 @@ body {
   text-align: center;
   white-space: nowrap;
 }
+/* 提示文字自己佔一整行，排在按鈕下面 */
+.invite-actions > .line-browser-hint { flex: 1 1 100%; max-width: none; white-space: normal; }
 
 .invite-save {
   padding: 11px 14px;
@@ -2203,3 +2205,44 @@ body {
   .plane-flight-label { animation: none; background-position: 50% center; }
 }
 
+
+/* ---------- 電腦版「LINE 傳送」：已複製到剪貼簿的浮動提示 ----------
+   橫式一行、置中浮在畫面下方，蓋在所有視窗上面；7 秒後或按 ✕ 收起。 */
+.line-copy-pop {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(94vw, 760px);
+  padding: 12px 14px 12px 18px;
+  border-radius: 999px;
+  background: #16823d;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.line-copy-pop.show { transform: translate(-50%, 0); opacity: 1; }
+.line-copy-pop[hidden] { display: none; }
+.line-copy-pop-text { overflow: hidden; text-overflow: ellipsis; }
+.line-copy-pop-close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.line-copy-pop-close:hover { background: rgba(255, 255, 255, 0.35); }
