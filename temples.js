@@ -56,7 +56,7 @@ const TEMPLE_LIST = [
     img: "temples/jp-oyasono.webp",
     intro: "1938年開基\n1938年2月15日決定在立川站南口建立精舍\n1968年11月3日發祥第一精舍落慶（供奉涅槃尊像）\n1979年3月26日發祥第二精舍落慶（供奉十一面觀世音菩薩）" },
   // 9
-  { name: "重建真澄寺 接心道場", en: "Fukken Shinchoji Sesshin dōjō", short: "重建真澄寺 接心道場", country: "日本", flag: "🇯🇵", continent: "亞洲", kind: "hq",
+  { name: "重建真澄寺 接心道場", en: "Old Shinchoji & the Sesshin Training Hall", short: "重建真澄寺 接心道場", country: "日本", flag: "🇯🇵", continent: "亞洲", kind: "hq",
     mapll: "35.6965690,139.4035333",
     maplink: "https://maps.app.goo.gl/76ZmFEBvrjJ6xM1T8?g_st=ic" },
   // 10
@@ -137,7 +137,7 @@ const TEMPLE_LIST = [
     img: "temples/de-hamburg.webp",
     intro: "2007年5月13日涅槃尊像奉安法會" },
   // 23
-  { name: "比利時", en: "Belgium Brussels", short: "比利時", country: "比利時", flag: "🇧🇪", continent: "歐洲", kind: "temple",
+  { name: "比利時", en: "Belgium", short: "比利時", country: "比利時", flag: "🇧🇪", continent: "歐洲", kind: "temple",
     mapll: "50.8396472,4.3838379",
     maplink: "https://maps.app.goo.gl/SqJZdk1EsSoSNwJK6",
     img: "temples/be-brussels.webp",
