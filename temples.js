@@ -44,13 +44,13 @@ const TEMPLE_LIST = [
     mapll: "23.5683527,120.3021191",
     maplink: "https://maps.app.goo.gl/2cCtWtdD7tJm9DA28" },
   // 7
-  { name: "應現院", en: "Ogen'in", short: "應現院", country: "日本", flag: "🇯🇵", continent: "亞洲", kind: "hq", required: true,
+  { name: "應現院", en: "Ogen'in", short: "應現院", country: "日本", flag: "🇯🇵", continent: "亞洲", kind: "hq",
     mapll: "35.7173771,139.4154583",
     maplink: "https://maps.app.goo.gl/SJoLfs9UPpzFX8YE9?g_st=il",
     img: "temples/jp-ogen.webp",
     intro: "2006年4月2日恆明湧祥之舍應現院落慶\n瑞教：「佛舍莊嚴的真意是，將轉法輪之光，由自己的周遭傳送出去，遍及地球，所有宗教、語言的人都得以安頓身心，實際感受就度的常樂世界。」" },
   // 8
-  { name: "總本部", en: "Shinnyo-en Oyasono", short: "總本部", country: "日本", flag: "🇯🇵", continent: "亞洲", kind: "hq", required: true,
+  { name: "總本部", en: "Shinnyo-en Oyasono", short: "總本部", country: "日本", flag: "🇯🇵", continent: "亞洲", kind: "hq",
     mapll: "35.6961885,139.4048811",
     maplink: "https://maps.app.goo.gl/udtBrBsZDauRD9bF7?g_st=ic",
     img: "temples/jp-oyasono.webp",

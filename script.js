@@ -500,7 +500,6 @@ const TEMPLES_FALLBACK = [
   "美國舊金山", "美國洛杉磯", "美國西雅圖", "美國紐約", "美國芝加哥", "美國夏威夷", "巴西",
 ];
 
-const MAX_PER_COUNTRY = 2; // 同一國最多幾格（美國、德國地點很多，避免整盤都是同一國）
 
 function templePool() {
   if (typeof TEMPLE_LIST !== "undefined" && Array.isArray(TEMPLE_LIST) && TEMPLE_LIST.length) {
@@ -512,36 +511,14 @@ function templePool() {
   ];
 }
 
-// every page load: the required ones, then one per continent, then random others —
-// placed in random order, so each game is a trip around the world
+// every page load: 全部地點完全亂數抽樣（每個地點機率相同），再隨機排進棋盤
 function dealTemples() {
   const regular = TILES.filter((t) => t.type === "regular");
   const pool = templePool();
   const picked = pool.filter((t) => t.required).slice(0, regular.length);
-  const countryCount = {};
-  const take = (t) => {
+  for (const t of shuffle(pool.filter((t) => !picked.includes(t)))) {
+    if (picked.length >= regular.length) break;
     picked.push(t);
-    if (t.country) countryCount[t.country] = (countryCount[t.country] || 0) + 1;
-  };
-  picked.forEach((t) => t.country && (countryCount[t.country] = (countryCount[t.country] || 0) + 1));
-  const free = () => pool.filter((t) => !picked.includes(t));
-
-  // 每一洲至少一格
-  const continents = shuffle([...new Set(pool.map((t) => t.continent).filter(Boolean))]);
-  for (const c of continents) {
-    if (picked.length >= regular.length) break;
-    if (picked.some((t) => t.continent === c)) continue;
-    const cand = shuffle(free().filter((t) => t.continent === c));
-    if (cand.length) take(cand[0]);
-  }
-  // 剩下的隨機補滿，同一國不超過 MAX_PER_COUNTRY；不夠時才放寬
-  for (const t of shuffle(free())) {
-    if (picked.length >= regular.length) break;
-    if (!t.country || (countryCount[t.country] || 0) < MAX_PER_COUNTRY) take(t);
-  }
-  for (const t of shuffle(free())) {
-    if (picked.length >= regular.length) break;
-    take(t);
   }
 
   shuffle(picked).forEach((t, i) => {
