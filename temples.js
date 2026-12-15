@@ -126,8 +126,9 @@ const TEMPLE_LIST = [
     intro: "1999年10月落慶\n2006年9月23日海外首度秋季彼岸會" },
   // 21
   { name: "德國慕尼黑", en: "Munich, Germany", short: "德國慕尼黑", country: "德國", flag: "🇩🇪", continent: "歐洲", kind: "temple",
-    mapll: "48.1568084,11.5340336",
-    maplink: "https://maps.app.goo.gl/WaZKUg6Fd2Rtnz2j9",
+    mapll: "48.0829408,11.5387450",
+    mapq: "Shinnyo-en München, Heilmannstraße 11c, 81479 München, Germany",
+    maplink: "https://www.google.com/maps/search/?api=1&query=Heilmannstra%C3%9Fe+11c%2C+81479+M%C3%BCnchen",
     img: "temples/de-munich.webp",
     intro: "2000年10月15日由繼主擔任導師落慶入佛" },
   // 22

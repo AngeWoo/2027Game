@@ -1442,7 +1442,7 @@ function drawOmamori() {
 function omamoriFileName(src) {
   const i = OMAMORI_ENTRIES.findIndex((entry) => entry.src === src);
   const no = String(i >= 0 ? i + 1 : 0).padStart(2, "0");
-  return `世界真如大探險 Going_御守明信片_${no}.png`;
+  return `世界真如大探險 GOing_御守明信片_${no}.png`;
 }
 
 // LINE 的 Android WebView UA 也含 Chrome，必須以 Line/ 識別；
@@ -2658,7 +2658,7 @@ async function walk(steps) {
    連不到時就沿用本機快取的數字，不會卡住畫面。                      */
 const COUNTERS = {
   base: "https://abacus.jasoncameron.dev",
-  ns: "hanxiuxing-2027game",
+  ns: "hanxiuxing-2027game-r2",
   items: {
     steps: { key: "steps", el: worldStepsEl, value: null },
     qaRight: { key: "qa-right", el: qaRightEl, value: null },
@@ -2669,7 +2669,7 @@ const COUNTERS = {
 
 function counterCacheRead(key) {
   try {
-    const n = Number(localStorage.getItem("hx2027.c." + key));
+    const n = Number(localStorage.getItem("hx2027.r2.c." + key));
     return Number.isFinite(n) && n >= 0 ? n : null;
   } catch (e) {
     return null;
@@ -2677,7 +2677,7 @@ function counterCacheRead(key) {
 }
 function counterCacheWrite(key, n) {
   try {
-    localStorage.setItem("hx2027.c." + key, String(n));
+    localStorage.setItem("hx2027.r2.c." + key, String(n));
   } catch (e) {}
 }
 
