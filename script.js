@@ -1577,7 +1577,7 @@ async function sharePreparedImageFile(file, button, report = showToast) {
   }
   button.disabled = true;
   try {
-    await navigator.share({ files: [file], title: file.type === "image/gif" ? "寒修行邀請函" : "今日御守明信片" });
+    await navigator.share({ files: [file] }); // 不要帶 title／text：LINE 會把它另外送成一則文字訊息
   } catch (err) {
     if (!err || err.name !== "AbortError") {
       syncImageShareButton(button, null);

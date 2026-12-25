@@ -203,7 +203,9 @@ body {
 
 .page-head h1 {
   margin: 0;
-  font-size: clamp(30px, 6.4vh, 66px);
+  /* 只看高度的話，iPad 直向會放到 66px，左右壓到兩顆固定按鈕（mini 還會折成兩行）。
+     整行約 10.9 個字寬，所以再用寬度夾一次：扣掉兩側按鈕和間距共 140px。 */
+  font-size: clamp(30px, min(6.4vh, calc((100vw - 140px) / 10.9)), 66px);
   letter-spacing: 3px;
   line-height: 1.12;
 }
@@ -1050,7 +1052,7 @@ body {
   .tile.type-fate .tile-name { font-size: calc(var(--name-size, 13px) * 1.22); letter-spacing: 0.04em; }
 }
 
-@media (max-height: 420px) {
+@media (max-height: 460px) { /* 460：大尺寸手機橫放（932×430）也要算進來 */
   .page-head { padding-top: 6px; padding-bottom: 2px; }
   .page-head h1 { font-size: clamp(22px, 5.4vh, 34px); letter-spacing: 1px; }
   .subtitle { display: none; }
@@ -1864,6 +1866,8 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center; /* 撐高之後內容垂直置中，不要全擠在上面 */
+  /* 內容比框高時（手機橫放）單純 center 會把上半段推出框外、連捲都捲不到；safe 會改成靠上 */
+  justify-content: safe center;
   margin-block: auto; /* 高度不足以吃滿時，上下平均留白 */
 }
 
@@ -1898,6 +1902,12 @@ body {
   }
 }
 
+/* ---------- 平板：邀請函放寬 ----------
+   iPad 直向很高，560px 寬的邀請函上下會各空一大段；放寬讓預覽圖變大去填。 */
+@media (min-width: 700px) and (min-height: 900px) {
+  .invite-card { width: min(88vw, clamp(560px, 60vh, 760px)); }
+}
+
 /* 「今日實踐」視窗內容少，不要撐滿跟其他視窗一樣高，不然會上下空一片。 */
 .modal-card {
   height: auto;
@@ -1916,6 +1926,12 @@ body {
     padding-left: calc(max(14px, env(safe-area-inset-left)) + 50px);
     padding-right: calc(max(14px, env(safe-area-inset-right)) + 50px);
   }
+  /* 不支援 safe center 的舊瀏覽器也要捲得到最上面 */
+  .modal-card,
+  .invite-card,
+  .omamori-card,
+  .map-card,
+  .quiz-card { justify-content: flex-start; }
 }
 
 /* ---------- 邀請函：這張卡走過的路線 ----------
@@ -1931,6 +1947,7 @@ body {
 }
 .invite-route[hidden] { display: none; }
 .invite-route .invite-route-home {
+  white-space: nowrap; /* 「原點・親苑」不要從中間斷行 */
   color: var(--accent-3);
   font-weight: 800;
 }
@@ -2246,3 +2263,135 @@ body {
   cursor: pointer;
 }
 .line-copy-pop-close:hover { background: rgba(255, 255, 255, 0.35); }
+
+/* ---------- 手機橫放：彈出視窗改成左右兩欄 ----------
+   橫放時可用高度只剩三百多 px，直排的內容一定超出，按鈕會被擋在下面、要往下滑才看得到。
+   改成左邊放圖、右邊放文字和按鈕，整個視窗一眼看完。放在檔案最後，才蓋得過前面的統一尺寸。
+   內容萬一還是放不下（很小的手機），視窗本身仍然可以捲。 */
+@media (max-height: 560px) and (orientation: landscape) {
+  .modal-overlay,
+  .invite-overlay,
+  .omamori-overlay,
+  .map-overlay,
+  .press-save-overlay {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom)); /* iPhone 底部橫條不要壓到按鈕 */
+  }
+  .modal-card,
+  .invite-card,
+  .omamori-card,
+  .map-card {
+    width: min(100%, 760px);
+    max-height: 100%;
+    border-radius: 20px;
+    scrollbar-width: none;
+  }
+  .invite-card::-webkit-scrollbar,
+  .omamori-card::-webkit-scrollbar { display: none; }
+
+  /* 邀請函：左＝預覽＋路線，右＝欄位＋按鈕 */
+  .invite-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    column-gap: 18px;
+    align-content: safe center;
+    justify-content: stretch;
+    height: auto;
+    padding: 12px 16px;
+  }
+  .invite-preview-wrap {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    align-self: center;
+    justify-self: center;
+    /* fitInviteCard() 寫的行內寬度是照直排算的，橫放改由這裡決定 */
+    width: min(100%, calc((100vh - 110px) * 1.5)) !important;
+    width: min(100%, calc((100dvh - 110px) * 1.5)) !important;
+    margin: 0;
+  }
+  .invite-route { grid-column: 1; grid-row: 5; align-self: center; margin: 6px 0 0; font-size: 11px; line-height: 1.45; letter-spacing: 0; }
+  .invite-about { display: none; }
+  .invite-title { grid-column: 2; grid-row: 1; font-size: 17px; }
+  .invite-sub { grid-column: 2; grid-row: 2; margin: 0 28px 6px 0; font-size: 12px; line-height: 1.4; }
+  .invite-field { grid-column: 2; grid-row: 3; margin-bottom: 8px; gap: 2px; }
+  .invite-field ~ .invite-field { grid-row: 4; }
+  .invite-field input { width: 100%; box-sizing: border-box; padding: 7px 12px; font-size: 16px; /* 16px 以下 iPhone 點輸入框會自動放大畫面 */ }
+  .invite-actions { grid-column: 2; grid-row: 5; align-self: center; margin-top: 2px; gap: 8px; }
+  .invite-actions > * { padding: 10px 8px; font-size: 13px; }
+  .invite-actions > .line-browser-hint { padding: 0; }
+
+  /* 今日實踐：左＝地點＋邀朋友，右＝一句話＋繼續前進 */
+  .modal-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    column-gap: 20px;
+    align-items: center;
+    align-content: safe center;
+    justify-content: stretch;
+    padding: 18px 20px;
+  }
+  .modal-icon { display: none; }
+  .modal-place { grid-column: 1; grid-row: 1 / 3; align-self: end; margin: 0 0 6px; padding-right: 0; gap: 6px; font-size: clamp(20px, 3.4vw, 30px); letter-spacing: 1px; }
+  .modal-place-en { grid-column: 1; grid-row: 3; align-self: start; margin: 0; padding-right: 0; font-size: 14px; }
+  .modal-invite-cta { grid-column: 1; grid-row: 4; margin: 10px auto 0; font-size: clamp(13px, 1.9vw, 16px); }
+  .modal-name { grid-column: 2; grid-row: 1; margin: 0 28px 4px; font-size: 21px; }
+  .modal-num { grid-column: 2; grid-row: 2; margin: 0 0 4px; font-size: 16px; }
+  .modal-quote { grid-column: 2; grid-row: 3; margin: 0; font-size: clamp(16px, 2.3vw, 20px); line-height: 1.6; }
+  .modal-close { grid-column: 2; grid-row: 4; justify-self: center; margin-top: 12px; padding: 11px 28px; font-size: 16px; }
+
+  /* 今日御守：左＝御守，右＝法語＋按鈕 */
+  .omamori-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-rows: auto 1fr auto auto; /* 1fr 吃掉剩餘高度，御守圖跨四列也不會把右欄撐高 */
+    column-gap: 16px;
+    align-content: stretch;
+    justify-content: stretch;
+    height: 100%;
+    max-height: min(100%, 400px);
+    padding: 12px 16px;
+  }
+  .omamori-stage {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    align-self: stretch;
+    min-height: 0;
+  }
+  .omamori-head { grid-column: 2; grid-row: 1; margin: 0 28px 0 0; justify-content: center; }
+  .omamori-word { grid-column: 2; grid-row: 2; align-self: center; margin: 6px 0 0; }
+  .omamori-word-text { margin-top: 6px; font-size: clamp(14px, 2vw, 17px); line-height: 1.55; }
+  .omamori-word-by { margin-top: 3px; font-size: 13px; }
+  .omamori-note { grid-column: 2; grid-row: 3; margin-top: 5px; font-size: 12px; line-height: 1.4; }
+  .omamori-actions { grid-column: 2; grid-row: 4; margin-top: 8px; gap: 8px; }
+  .omamori-actions > * { padding: 9px 13px; font-size: 13px; letter-spacing: 0; }
+  .omamori-actions > .line-browser-hint { padding: 0; }
+
+  /* 地圖：高度吃滿，地圖自己縮 */
+  .map-card { height: 100%; padding: 10px 14px; }
+  .map-title { margin-bottom: 6px; font-size: 16px; }
+  .map-open { margin-top: 6px; font-size: 13px; }
+
+  /* 儲存圖片：左＝圖，右＝檔名＋下載 */
+  .press-save-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 18px;
+    align-items: center;
+    align-content: safe center;
+    width: min(100%, 660px);
+    max-height: 100%;
+    padding: 14px 16px;
+  }
+  .press-save-img { grid-column: 1; grid-row: 1 / 5; max-height: calc(100vh - 50px); max-height: calc(100dvh - 50px); object-fit: contain; }
+  .press-save-title { grid-column: 2; grid-row: 1; margin: 0 30px 4px; }
+  .press-save-hint { grid-column: 2; grid-row: 2; margin: 0; }
+  .press-save-download { grid-column: 2; grid-row: 3; margin: 10px 0 0; }
+  #pressSaveStatus { grid-row: 4; }
+}
+/* 很矮的手機（iPhone SE 橫放、網址列展開時）：先收起最不重要的那一行 */
+@media (max-height: 350px) and (orientation: landscape) {
+  .omamori-note,
+  .invite-sub { display: none; }
+}
